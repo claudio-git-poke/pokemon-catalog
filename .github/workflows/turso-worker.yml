@@ -203,6 +203,13 @@ jobs:
         env:
           ASIA_TRAITS_MINUTES: '15'
         run: node --experimental-strip-types scripts/asia-traits.mjs
+      - name: "B · Foto ufficiali pokemon.com"
+        if: steps.prepare.outputs.mode == 'work' && steps.prepare.outputs.group == 'B'
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          OFFICIAL_PHOTOS_MINUTES: '20'
+        run: node --experimental-strip-types scripts/official-photos.mjs
       - name: "B · Promo giapponesi vecchie"
         if: steps.prepare.outputs.mode == 'work' && steps.prepare.outputs.group == 'B'
         continue-on-error: true
