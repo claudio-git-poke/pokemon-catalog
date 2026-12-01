@@ -1,7 +1,7 @@
 // Catalogue page data: one page of cards and the counts (cached ten minutes),
 // with the metadata and year filters. See src/server/catalog-list.mjs.
 import sheetsData from '../../../../data/set-sheets.json'
-import {createTursoClient} from '../../../../scripts/turso-client.mjs'
+import {createTursoClient,safeTursoError} from '../../../../scripts/turso-client.mjs'
 import {listCatalog,readFilters,yearCodes} from '@/server/catalog-list.mjs'
 import {tursoEnabled} from '@/server/turso-runtime.mjs'
 export const runtime='nodejs'
@@ -16,5 +16,5 @@ export async function GET(request:Request){
   const {client}=await connection
   const result=await listCatalog(client,readFilters(new URL(request.url).searchParams),{years})
   return Response.json(result,{headers:{'Cache-Control':'no-store'}})
- }catch{return Response.json({code:'CATALOG_UNAVAILABLE',message:'Catalogo temporaneamente non disponibile.'},{status:503,headers:{'Cache-Control':'no-store'}})}
+ }catch(error){console.error('catalog-list',safeTursoError(error));return Response.json({code:'CATALOG_UNAVAILABLE',message:'Catalogo temporaneamente non disponibile.',detail:safeTursoError(error).slice(0,300)},{status:503,headers:{'Cache-Control':'no-store'}})}
 }
