@@ -311,3 +311,16 @@ Tra le scartate ci sono le promo `SM-P@JP` del catalogo originale. Sono senza fo
 - **Aggiornamento automatico.** Il worker installa la versione corrente delle protezioni come primo passo, prima di ripristinare o pubblicare; se l'aggiornamento non riesce, l'esecuzione si ferma.
 - **Tetto di letture.** La pubblicazione conta le righe lette dalle risposte di Turso (`rows_read`). Si ferma al tetto di letture calcolato dal budget (`READ_BUDGET`, prima usato solo dal ripristino) e si interrompe con un errore se una riga pubblicata costa più di 500 letture (`MAX_READS_PER_ROW`).
 - **Orari.** Due avvii al giorno (04:41 e 16:41 ora di Roma), con lavoro nuovo al massimo ogni 23 ore. L'avvio delle 04:41 del 27 novembre era stato saltato da GitHub.
+
+## Foto ufficiali pokemon.com
+
+Nel gruppo B il worker cerca le foto mancanti di carte in tedesco, francese,
+italiano, spagnolo, portoghese e inglese sul sito ufficiale
+(`assets.pokemon.com`), dove l’indirizzo dell’immagine si ricava da sigla,
+lingua e numero (`scripts/official-photos.mjs`). Per ogni set prova alcune
+carte con le forme possibili della sigla (SV3.5 → SV3PT5, SM7.5 → SM75) e
+riusa quella che risponde; i set assenti dal sito ufficiale si saltano. Usa
+solo indirizzi che rispondono con un’immagine e non tocca le carte con una foto
+già presente o scelta a mano (fonte `pokemon-com`). Il primo controllo completo
+ha trovato circa 6.500 foto (DE 2.177, FR 1.802, PT 857, ES 712, IT 628,
+INT 356); `OFFICIAL_PHOTOS: 'off'` lo spegne.
