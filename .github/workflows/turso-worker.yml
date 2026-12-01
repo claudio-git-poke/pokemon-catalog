@@ -223,7 +223,7 @@ jobs:
         timeout-minutes: 10
         env:
           # off, dry (conta soltanto) o apply.
-          LEGACY_PROMOS: 'dry'
+          LEGACY_PROMOS: 'apply'
         run: node --experimental-strip-types scripts/run-legacy-promos.mjs
       - name: "B · Confronto fonti"
         if: steps.prepare.outputs.mode == 'work' && steps.prepare.outputs.group == 'B'

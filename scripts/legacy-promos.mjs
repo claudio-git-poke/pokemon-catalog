@@ -4,6 +4,7 @@
 // card is merged into the official card only when exactly one official card
 // within a few numbers is the same Pokémon; the others are flagged.
 import {sameCard,speciesOf} from './twin-traits.mjs'
+import {loadAll} from './run-twin-traits.mjs'
 export const LEGACY_SETS={'SM-P@JP':'SMP@JP','XY-P@JP':'XYP@JP','DP-P@JP':'DPP@JP','S-P@JP':'S-P@JP'}
 export const WINDOW=8
 export function planLegacyPromos(cards){
@@ -21,7 +22,9 @@ export function planLegacyPromos(cards){
 export async function runLegacyPromos({db,dryRun=true,log=console.log}){
  const check=async q=>{const {data,error}=await q;if(error)throw Error(error.message);return data}
  const sets=[...Object.keys(LEGACY_SETS),...Object.values(LEGACY_SETS)]
- const cards=await check(db.from('cards').select('id,sigla,numero,nome,source_uid,manual_overrides').in('sigla',sets).limit(5000))
+ // Paged: PostgREST returns at most 1,000 rows per request, and the promo sets
+ // hold almost 4,000 cards (on 1 December one request found 0 merges).
+ const cards=await loadAll(()=>db.from('cards').select('id,sigla,numero,nome,source_uid,manual_overrides').in('sigla',sets),{key:'id'})
  const {merges,flags}=planLegacyPromos(cards)
  await log(`Promo giapponesi vecchie: ${merges.length} da unire alla carta ufficiale, ${flags.length} da verificare${dryRun?' (prova, nessuna modifica)':''}.`)
  if(dryRun)return {merges:merges.length,flags:flags.length}
