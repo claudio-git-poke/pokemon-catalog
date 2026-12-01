@@ -45,16 +45,53 @@ export async function prepareWorkerDatabase({client,snapshot,executeSql,authenti
  log({phase:'worker-ready'})
 }
 
+// Fields that change without changing the catalogue: an update touching only
+// these is not published (1 December: 719,038 such changes, ~8M writes).
+// Tags are compared as a set; search text, vector and source payload are
+// derived from the other fields of a search entry.
+export const NOISE_FIELDS={'*':['updated_at'],catalog_search_entries:['updated_at','search_text','search_vector','source_payload'],catalog_export_pending:['updated_at','next_attempt_at']}
+// Card fields that only schedule the next check: published, but they do not
+// make the card's entries dirty for the inventory or the export.
+export const CARD_BOOKKEEPING=['updated_at','traits_checked_at','traits_next_attempt_at','traits_last_error','image_attempts','image_next_attempt_at','image_last_error']
+// Queues filled by triggers on any write to an entry or a card: published only
+// for entries whose content really changed in this run (removals always).
+export const QUEUE_TABLES=new Set(['catalog_inventory_dirty','catalog_export_pending'])
+function comparable(table,row,extra=[]){
+ if(!row)return row
+ const copy={...row}
+ for(const f of [...NOISE_FIELDS['*'],...(NOISE_FIELDS[table]||[]),...extra])delete copy[f]
+ if(Array.isArray(copy.tags))copy.tags=[...copy.tags].map(String).sort()
+ return copy
+}
+export function isNoise(table,first,last,extra=[]){
+ return first!==null&&last!==null&&canonicalJson(comparable(table,first,extra))===canonicalJson(comparable(table,last,extra))
+}
 export async function collectWorkerChanges(querySql){
  const rows=await querySql('SELECT table_name,record_key,first_old,last_new FROM catalog_internal.turso_worker_delta ORDER BY table_name,record_key::text')
- const changes=[],skipped={},unchanged={}
+ const changes=[],skipped={},unchanged={},noise={},queued=[]
+ const count=(o,t)=>{o[t]=(o[t]||0)+1}
+ const realEntries=new Set(),realCards=new Set()
  for(const row of rows){
-  if(UNPUBLISHED_TABLES.has(row.table_name)){skipped[row.table_name]=(skipped[row.table_name]||0)+1;continue}
+  if(UNPUBLISHED_TABLES.has(row.table_name)){count(skipped,row.table_name);continue}
   // Inserted and deleted again, or changed and restored: nothing to publish.
-  if(canonicalJson(row.first_old)===canonicalJson(row.last_new)){unchanged[row.table_name]=(unchanged[row.table_name]||0)+1;continue}
-  changes.push({table_name:row.table_name,record_key:row.record_key,first_old:row.first_old,last_new:row.last_new})
+  if(canonicalJson(row.first_old)===canonicalJson(row.last_new)){count(unchanged,row.table_name);continue}
+  if(isNoise(row.table_name,row.first_old,row.last_new)){count(noise,row.table_name);continue}
+  const change={table_name:row.table_name,record_key:row.record_key,first_old:row.first_old,last_new:row.last_new}
+  if(QUEUE_TABLES.has(row.table_name)){queued.push(change);continue}
+  if(row.table_name==='catalog_search_entries')realEntries.add((row.last_new||row.first_old).entry_key)
+  if(row.table_name==='cards'&&!isNoise('cards',row.first_old,row.last_new,CARD_BOOKKEEPING))realCards.add(Number((row.last_new||row.first_old).id))
+  changes.push(change)
  }
- return {changes,skipped,unchanged}
+ const ids=[...realCards].filter(Number.isSafeInteger)
+ for(let i=0;i<ids.length;i+=5000){
+  const part=ids.slice(i,i+5000)
+  for(const r of await querySql('SELECT entry_key FROM public.catalog_search_entries WHERE card_id IN ('+part.join(',')+')'))realEntries.add(r.entry_key)
+ }
+ for(const change of queued){
+  const key=(change.last_new||change.first_old).entry_key
+  if(change.last_new===null||realEntries.has(key))changes.push(change);else count(noise,change.table_name)
+ }
+ return {changes,skipped,unchanged,noise}
 }
 
 export function summarizeChanges(changes){
