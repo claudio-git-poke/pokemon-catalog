@@ -235,7 +235,15 @@
     "code": "card-type:pokemon",
     "label": "Pokémon",
     "aliases": [
-     "card-type:pokemon"
+     "card-type:1진화-포켓몬",
+     "card-type:2진화-포켓몬",
+     "card-type:pokemon",
+     "card-type:v-union",
+     "card-type:v진화",
+     "card-type:기본-포켓몬",
+     "card-type:기본-포켓몬-ex",
+     "card-type:레벨업",
+     "card-type:복원"
     ]
    },
    {
@@ -254,7 +262,8 @@
      "card-type:サポート",
      "card-type:支援者卡",
      "card-type:서포터",
-     "card-type:서포트"
+     "card-type:서포트",
+     "card-type:서포트-tag"
     ]
    },
    {

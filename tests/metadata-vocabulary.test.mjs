@@ -9,4 +9,8 @@ test('variants of the same value in different languages share one code and label
  assert.ok(tagVariants('stage:stage-1').includes('stage:livello-1'))
  assert.deepEqual(canonicalTags(['type:fuoco','type:fire','finish:holo']),['type:fire','finish:holo'])
  assert.ok(familyOptions('rarity').some(o=>o.code==='rarity:double-rare'&&o.label==='Doppia rara'))
+ assert.equal(canonicalTag('card-type:서포트게치스-p'),'card-type:supporter','name glued after the type')
+ assert.equal(canonicalTag('card-type:특수-에너지플라스마-에너지-p'),'card-type:special-energy')
+ assert.equal(canonicalTag('card-type:1진화-포켓몬더스트나-p'),'card-type:pokemon')
+ assert.equal(canonicalTag('card-type:itemx'),'card-type:itemx','no prefix guessing on Latin values')
 })
