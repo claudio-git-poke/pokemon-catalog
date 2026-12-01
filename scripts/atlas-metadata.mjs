@@ -52,7 +52,7 @@ export async function enrichAtlasMetadata({db,root,log=console.log,limit=200,bud
   const terms=termsForEntries(entries).map(t=>t.kind==='card-type'?{...t,aliases:[]}:t.kind==='regulation'?{...t,aliases:[`regolamento ${t.code.split(':')[1]}`,`regulation ${t.code.split(':')[1]}`]}:t)
   if(terms.length)await check(db.from('catalog_terms').upsert(terms,{onConflict:'code',ignoreDuplicates:true}))
   await check(db.from('catalog_search_entries').upsert(entries,{onConflict:'entry_key'}))
-  await check(db.from('cards').update({traits_checked_at:new Date().toISOString(),traits_next_attempt_at:new Date(Date.now()+14*86400000).toISOString(),traits_last_error:null}).in('id',checkedIds))
+  await check(db.from('cards').update({traits_checked_at:new Date().toISOString(),traits_next_attempt_at:new Date(Date.now()+180*86400000).toISOString(),traits_last_error:null}).in('id',checkedIds))
   stats.checked=entries.length;stats.indexed=entries.length
   for(const entry of entries)await log(`Metadati Atlas #${entry.card_id} ${entry.name}: ${entry.tags.length} tag documentati; finitura e stampini sconosciuti.`)
  }

@@ -1,0 +1,32 @@
+name: Scarta pubblicazioni in attesa
+# Deletes the unpublished worker packets of one worker run (its GitHub run
+# id). Catalogue rows are not touched. Run only with the worker stopped.
+on:
+  workflow_dispatch:
+    inputs:
+      run_prefix:
+        description: 'GitHub run id del giro del worker da scartare'
+        required: true
+permissions:
+  contents: read
+concurrency:
+  group: turso-catalog-worker
+  cancel-in-progress: false
+jobs:
+  discard:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node scripts/turso-discard-pending.mjs
+        env:
+          TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+          TURSO_ORGANIZATION: ${{ secrets.TURSO_ORGANIZATION }}
+          TURSO_DATABASE_NAME: pokemon-catalog-2
+          RUN_PREFIX: ${{ inputs.run_prefix }}

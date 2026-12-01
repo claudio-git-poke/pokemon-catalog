@@ -95,7 +95,9 @@ export async function enrichCatalog({db,log=console.log,budgetMs=60000,limit=100
    const indexed=[...entries,cardMetadataEntry(card,detail,baseFacts(card))]
    const terms=termsForEntries(indexed);if(terms.length)await check(db.from('catalog_terms').upsert(terms,{onConflict:'code',ignoreDuplicates:true}))
    await check(db.from('catalog_search_entries').upsert(indexed,{onConflict:'entry_key'}))
-   await check(db.from('cards').update({traits_checked_at:now(),traits_next_attempt_at:new Date(Date.now()+14*86400000).toISOString(),traits_last_error:null}).eq('id',card.id))
+   // Checked metadata are rechecked after 180 days: rechecking every card every
+   // 14 days cost ~22,000 card writes a day on the free Turso plan.
+   await check(db.from('cards').update({traits_checked_at:now(),traits_next_attempt_at:new Date(Date.now()+180*86400000).toISOString(),traits_last_error:null}).eq('id',card.id))
    stats.checked++;stats.indexed+=entries.length;onProgress({...stats})
   }catch(error){
    stats.errors++;onProgress({...stats})

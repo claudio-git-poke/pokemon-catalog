@@ -18,8 +18,8 @@ try{
  ;({client}=await connectCatalogDatabase(process.env,{clientFetch:reads.fetch}))
  if(mode==='work'){
   db=new pg.Client({connectionString:process.env.WORKER_PG_URL});await db.connect()
-  const {changes,skipped,unchanged}=await collectWorkerChanges(async sql=>(await db.query(sql)).rows)
-  log({phase:'collected',...summarizeChanges(changes),skipped,unchanged})
+  const {changes,skipped,unchanged,noise}=await collectWorkerChanges(async sql=>(await db.query(sql)).rows)
+  log({phase:'collected',...summarizeChanges(changes),skipped,unchanged,noise})
   if(!publish)log({phase:'dry-run',message:'Nessuna scrittura su Turso: esecuzione di prova.'})
   else if(changes.length){
    const runId=String(process.env.GITHUB_RUN_ID||Date.now())+String(process.env.GITHUB_RUN_ATTEMPT||1)

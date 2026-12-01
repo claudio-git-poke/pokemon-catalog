@@ -324,3 +324,18 @@ solo indirizzi che rispondono con un’immagine e non tocca le carte con una fot
 già presente o scelta a mano (fonte `pokemon-com`). Il primo controllo completo
 ha trovato circa 6.500 foto (DE 2.177, FR 1.802, PT 857, ES 712, IT 628,
 INT 356); `OFFICIAL_PHOTOS: 'off'` lo spegne.
+
+## Rumore del worker (1° dicembre)
+
+Il giro A del 1° dicembre ha preparato 719.038 modifiche (~8 milioni di
+scritture stimate) senza contenuto nuovo: date, contatori dei tentativi,
+code interne e voci di ricerca solo riformattate. Le modifiche in attesa di
+quel giro sono state scartate (workflow «Scarta pubblicazioni in attesa»,
+dopo l’analisi del workflow «Analisi pubblicazioni in attesa»). Da allora:
+
+- `collectWorkerChanges` non pubblica gli aggiornamenti che cambiano solo
+  `updated_at`, i tag in ordine diverso o testo/vettore/payload derivati delle
+  voci di ricerca (`NOISE_FIELDS`);
+- le code `catalog_inventory_dirty` e `catalog_export_pending` si pubblicano
+  solo per voci il cui contenuto è cambiato (le rimozioni sempre);
+- i metadati già controllati si ricontrollano dopo 180 giorni invece di 14.
