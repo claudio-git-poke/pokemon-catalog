@@ -51,20 +51,23 @@ export function buildQueries(filters,options){
  const clause=list=>list.length?' WHERE '+list.join(' AND '):''
  return {
   page:{sql:`SELECT c._row AS row FROM cards c${clause([...where,...photo])} ORDER BY c.sigla,c.lingua,c.numero,c.id LIMIT ${PAGE_SIZE} OFFSET ${filters.page*PAGE_SIZE}`,args},
-  counts:{sql:`SELECT CASE WHEN ${PHOTO_WITH} THEN 'with' ELSE 'missing' END AS bucket,count(*) AS n FROM cards c${clause(where)} GROUP BY 1`,args}
+  // Two plain counts, like the REST service: a single grouped count over the
+  // whole catalogue was refused by Turso on 1 December.
+  total:{sql:`SELECT count(*) AS n FROM cards c${clause(where)}`,args},
+  with:{sql:`SELECT count(*) AS n FROM cards c${clause([...where,PHOTO_WITH])}`,args}
  }
 }
 const cache=new Map()
-export async function listCatalog(client,filters,{years=new Map(),ttl=600000,clock=Date.now}={}){
+export async function listCatalog(client,filters,{years=new Map(),ttl=1800000,clock=Date.now}={}){
  const q=buildQueries(filters,{years})
  const key=JSON.stringify({...filters,page:0,photo:'all'})
- let counts=cache.get(key)
- if(!counts||clock()-counts.at>ttl){
-  const rows=(await client.execute(q.counts)).rows,get=b=>Number(rows.find(r=>r.bucket===b)?.n||0)
-  counts={with:get('with'),missing:get('missing'),at:clock()};counts.total=counts.with+counts.missing
-  cache.set(key,counts);if(cache.size>500)cache.delete(cache.keys().next().value)
- }
- const cards=(await client.execute(q.page)).rows.map(r=>JSON.parse(r.row))
+ const cached=cache.get(key),fresh=cached&&clock()-cached.at<=ttl
+ const n=async query=>Number((await client.execute(query)).rows[0]?.n||0)
+ // Page and counts run together; cached counts are reused for 30 minutes.
+ const [page,counted]=await Promise.all([client.execute(q.page),fresh?cached:Promise.all([n(q.total),n(q.with)]).then(([total,withPhoto])=>({total,with:withPhoto,missing:total-withPhoto,at:clock()}))])
+ const counts=counted
+ if(!fresh){cache.set(key,counts);if(cache.size>500)cache.delete(cache.keys().next().value)}
+ const cards=page.rows.map(r=>JSON.parse(r.row))
  const total=filters.photo==='with'?counts.with:filters.photo==='missing'?counts.missing:counts.total
  return {cards,total,counts:{total:counts.total,with:counts.with,missing:counts.missing},counted_at:new Date(counts.at).toISOString()}
 }
