@@ -196,6 +196,13 @@ jobs:
         env:
           LIMITLESS_TRAITS_MINUTES: '20'
         run: node --experimental-strip-types scripts/limitless-traits.mjs
+      - name: "B · Tag dai siti ufficiali asiatici"
+        if: steps.prepare.outputs.mode == 'work' && steps.prepare.outputs.group == 'B'
+        continue-on-error: true
+        timeout-minutes: 25
+        env:
+          ASIA_TRAITS_MINUTES: '15'
+        run: node --experimental-strip-types scripts/asia-traits.mjs
       - name: "B · Promo giapponesi vecchie"
         if: steps.prepare.outputs.mode == 'work' && steps.prepare.outputs.group == 'B'
         continue-on-error: true
