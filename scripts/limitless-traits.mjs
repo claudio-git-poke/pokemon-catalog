@@ -30,7 +30,9 @@ export function parseLimitlessCard(html){
  return [...new Set(tags.filter(t=>!t.endsWith(':')))]
 }
 const own=tags=>(tags||[]).some(t=>FAMILIES.includes(String(t).split(':')[0]))
-export async function runLimitlessTraits({db,sheets,minutes=20,fetchPage,log=console.log,clock=Date.now,delay=1100}){
+// Reads the source pages of cards from one provider that have no traits of
+// their own and no twin; each page once (facts[checkKey]).
+export async function runPageTraits({db,sheets,prefix,parse,checkKey,label,minutes=20,fetchPage,log=console.log,clock=Date.now,delay=1100}){
  const check=async q=>{const {data,error}=await q;if(error)throw Error(error.message);return data}
  const end=clock()+minutes*60000
  const cards=await loadAll(()=>db.from('cards').select('id,sigla,lingua,numero,source_local_id,nome,image_status,image_url,source_uid'),{key:'id'})
@@ -38,23 +40,25 @@ export async function runLimitlessTraits({db,sheets,minutes=20,fetchPage,log=con
  const tags=new Map();for(const e of entries){if(e.entry_key.startsWith('twin:')||!e.tags?.length)continue;const a=tags.get(e.card_id)||[];a.push(...e.tags);tags.set(e.card_id,a)}
  const twins=new Set(planTwinTraits({cards,tags,sheets}).entries.map(e=>e.card.id))
  const byKey=new Map(entries.map(e=>[e.entry_key,e]))
- const todo=cards.filter(c=>String(c.source_uid||'').startsWith('limitless:')&&!own(tags.get(c.id))&&!twins.has(c.id)).map(c=>byKey.get(c.source_uid)).filter(e=>e?.source_url&&!e.facts?.limitless_checked)
+ const todo=cards.filter(c=>String(c.source_uid||'').startsWith(prefix)&&!own(tags.get(c.id))&&!twins.has(c.id)).map(c=>byKey.get(c.source_uid)).filter(e=>e?.source_url&&!e.facts?.[checkKey])
  const stats={todo:todo.length,read:0,tagged:0,errors:0}
  for(const entry of todo){
   if(clock()>end-5000)break
   try{
-   const found=parseLimitlessCard(await fetchPage(entry.source_url))
-   await check(db.from('catalog_search_entries').update({tags:[...new Set([...(entry.tags||[]),...found])],facts:{...(entry.facts||{}),limitless_checked:new Date(clock()).toISOString().slice(0,10)}}).eq('entry_key',entry.entry_key))
+   const found=parse(await fetchPage(entry.source_url))
+   await check(db.from('catalog_search_entries').update({tags:[...new Set([...(entry.tags||[]),...found])],facts:{...(entry.facts||{}),[checkKey]:new Date(clock()).toISOString().slice(0,10)}}).eq('entry_key',entry.entry_key))
    stats.read++;if(found.length)stats.tagged++
   }catch{stats.errors++}
   if(delay)await new Promise(r=>setTimeout(r,delay))
  }
- await log(`Tag da Limitless: ${stats.read} pagine lette, ${stats.tagged} carte con nuovi tag, ${stats.errors} errori, ${stats.todo-stats.read} ancora da leggere.`)
+ await log(`${label}: ${stats.read} pagine lette, ${stats.tagged} carte con nuovi tag, ${stats.errors} errori, ${stats.todo-stats.read} ancora da leggere.`)
  return stats
 }
+export const runLimitlessTraits=options=>runPageTraits({...options,prefix:'limitless:',parse:parseLimitlessCard,checkKey:'limitless_checked',label:'Tag da Limitless'})
+export const pageFetcher=host=>async url=>{const u=new URL(url);if(u.hostname!==host||u.protocol!=='https:')throw Error('host');const r=await fetch(u,{headers:{'User-Agent':'BindexCatalog/1.0 (+https://github.com/claudio-git-poke/pokemon-catalog)'},signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status);return r.text()}
 if(import.meta.url===`file://${process.argv[1]}`){
  const db=createClient(process.env.NEXT_PUBLIC_SUPABASE_URL,process.env.SUPABASE_SERVICE_ROLE_KEY,{auth:{persistSession:false,autoRefreshToken:false}})
  const {sets}=JSON.parse(await readFile(new URL('../data/set-sheets.json',import.meta.url),'utf8'))
- const fetchPage=async url=>{const u=new URL(url);if(u.hostname!=='limitlesstcg.com')throw Error('host');const r=await fetch(u,{headers:{'User-Agent':'BindexCatalog/1.0 (+https://github.com/claudio-git-poke/pokemon-catalog)'},signal:AbortSignal.timeout(20000)});if(!r.ok)throw Error('HTTP '+r.status);return r.text()}
+ const fetchPage=pageFetcher('limitlesstcg.com')
  console.log(JSON.stringify(await runLimitlessTraits({db,sheets:sets,minutes:Number(process.env.LIMITLESS_TRAITS_MINUTES||20),fetchPage})))
 }
