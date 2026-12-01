@@ -3,6 +3,7 @@ import {normalizeSearch} from '../src/lib/catalog-identification.ts'
 import {baseFacts} from './enrich-catalog.mjs'
 import {termsForEntries} from './variant-mappings.mjs'
 import {rarityTags} from './card-metadata.mjs'
+import {canonicalTag} from '../src/lib/metadata-vocabulary.mjs'
 
 const check=async q=>{const {data,error}=await q;if(error)throw Error(error.message);return data}
 export function atlasMetadataEntry(card,detail,set){
@@ -14,7 +15,8 @@ export function atlasMetadataEntry(card,detail,set){
  const code=x=>normalizeSearch(String(x)).replaceAll(' ','-')
  tags.push(...rarityTags(m.rarity,set.source_language))
  for(const type of Array.isArray(m.types)?m.types:[])if(code(type))tags.push('type:'+code(type))
- if(m.card_type&&code(m.card_type))tags.push('card-type:'+code(m.card_type))
+ // The official card type, without the card name some pages glue after it.
+ if(m.card_type&&code(m.card_type))tags.push(canonicalTag('card-type:'+code(m.card_type)))
  if(m.regulation&&/^[A-Z]$/.test(m.regulation))tags.push('regulation:'+m.regulation.toLowerCase())
  // Literal suffixes establish a card mechanic, never its foil, texture or stamp.
  const suffix=detail.name.match(/(?:LV[.]?X|VSTAR|VMAX|GX|EX|ex|V)$/u)?.[0]
