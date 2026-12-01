@@ -38,3 +38,11 @@ test('counts are cached and reused across pages and photo filters',async()=>{
  for(const p of ['lingua=INT','lingua=INT&pagina=2','lingua=INT&foto=with'])await listCatalog(client,readFilters(new URLSearchParams(p)),{years:new Map()})
  assert.equal(counts,2,'two plain counts, once');c.close()
 })
+test('metadata filters count in one pass and repeated pages are served from memory',async()=>{
+ const c=await fixture();const seen=[];const client={execute:async q=>{seen.push(q.sql.slice(0,30));return c.execute(q)}}
+ const filters=readFilters(new URLSearchParams('stadio=basic&lingua=IT'))
+ const first=await listCatalog(client,filters,{years:new Map()})
+ assert.deepEqual(first.counts,{total:1,with:1,missing:0});assert.equal(seen.length,2,'page and one combined count')
+ await listCatalog(client,filters,{years:new Map()});assert.equal(seen.length,2,'second visit: nothing read')
+ c.close()
+})

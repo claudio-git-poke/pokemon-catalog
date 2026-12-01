@@ -54,20 +54,27 @@ export function buildQueries(filters,options){
   // Two plain counts, like the REST service: a single grouped count over the
   // whole catalogue was refused by Turso on 1 December.
   total:{sql:`SELECT count(*) AS n FROM cards c${clause(where)}`,args},
-  with:{sql:`SELECT count(*) AS n FROM cards c${clause([...where,PHOTO_WITH])}`,args}
+  with:{sql:`SELECT count(*) AS n FROM cards c${clause([...where,PHOTO_WITH])}`,args},
+  // With metadata filters the tag subquery is the costly part: one pass
+  // gives both numbers.
+  both:Object.keys(filters.tags||{}).length?{sql:`SELECT count(*) AS n,coalesce(sum(CASE WHEN ${PHOTO_WITH} THEN 1 ELSE 0 END),0) AS w FROM cards c${clause(where)}`,args}:null
  }
 }
-const cache=new Map()
+const cache=new Map(),pages=new Map()
+const remember=(map,key,value)=>{map.set(key,value);if(map.size>300)map.delete(map.keys().next().value);return value}
 export async function listCatalog(client,filters,{years=new Map(),ttl=1800000,clock=Date.now}={}){
  const q=buildQueries(filters,{years})
  const key=JSON.stringify({...filters,page:0,photo:'all'})
  const cached=cache.get(key),fresh=cached&&clock()-cached.at<=ttl
  const n=async query=>Number((await client.execute(query)).rows[0]?.n||0)
- // Page and counts run together; cached counts are reused for 30 minutes.
- const [page,counted]=await Promise.all([client.execute(q.page),fresh?cached:Promise.all([n(q.total),n(q.with)]).then(([total,withPhoto])=>({total,with:withPhoto,missing:total-withPhoto,at:clock()}))])
- const counts=counted
- if(!fresh){cache.set(key,counts);if(cache.size>500)cache.delete(cache.keys().next().value)}
- const cards=page.rows.map(r=>JSON.parse(r.row))
+ const countAll=async()=>{
+  if(q.both){const r=(await client.execute(q.both)).rows[0]||{};const total=Number(r.n||0),w=Number(r.w||0);return {total,with:w,missing:total-w,at:clock()}}
+  const [total,w]=await Promise.all([n(q.total),n(q.with)]);return {total,with:w,missing:total-w,at:clock()}
+ }
+ // Page and counts run together; both are reused for 30 minutes.
+ const pageKey=JSON.stringify(filters),cachedPage=pages.get(pageKey),pageFresh=cachedPage&&clock()-cachedPage.at<=ttl
+ const [page,counts]=await Promise.all([pageFresh?cachedPage.rows:client.execute(q.page).then(r=>remember(pages,pageKey,{rows:r.rows,at:clock()}).rows),fresh?cached:countAll().then(c=>remember(cache,key,c))])
+ const cards=page.map(r=>JSON.parse(r.row))
  const total=filters.photo==='with'?counts.with:filters.photo==='missing'?counts.missing:counts.total
  return {cards,total,counts:{total:counts.total,with:counts.with,missing:counts.missing},counted_at:new Date(counts.at).toISOString()}
 }
