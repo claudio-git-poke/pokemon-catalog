@@ -4,13 +4,14 @@ name: Worker catalogo su Turso
 # rows to Turso, within the free-plan budget. Group A: imports and sources.
 # Group B: retroactive repairs and audits.
 on:
-  # Two starts a day (04:41 and 16:41 in Rome): new work at most once every
-  # 23 hours, alternating group A (imports and sources) and group B (repairs
-  # and audits); the other start only finishes a pending publication. GitHub
-  # sometimes drops a scheduled start (27 November): the second one covers it.
+  # A start every 3 hours (04:41, 07:41, ... in Rome). Normally new work at
+  # most once every 23 hours, alternating group A (imports and sources) and
+  # group B (repairs and audits); the other starts only finish a pending
+  # publication or skip. Until 5 December (catalogue filling) new work may
+  # start every time. GitHub sometimes drops a scheduled start (27 November):
+  # the next one covers it.
   schedule:
-    - cron: '41 3 * * *'
-    - cron: '41 15 * * *'
+    - cron: '41 */3 * * *'
   workflow_dispatch:
     inputs:
       group:
@@ -67,12 +68,12 @@ jobs:
           # 90% fino al rinnovo del 1° dicembre 2026, poi di nuovo 80%.
           TURSO_STOP_RATIO: '0.9'
           TURSO_STOP_RATIO_UNTIL: '2026-12-01T00:00:00Z'
-          # 1-4 dicembre: per smaltire il lavoro rimasto in attesa dal blocco del
-          # 27 novembre ogni turno può pubblicare fino a 250.000 scritture stimate
-          # (circa 35.000 righe) invece della quota giornaliera. Dal 5 dicembre
-          # tornano le regole normali (quota distribuita sul mese).
-          TURSO_SPEND_BY: '2026-12-04T00:00:00Z'
-          TURSO_MAX_RUN_WRITES: '250000'
+          # 1-4 dicembre, riempimento del catalogo: ogni turno può pubblicare fino
+          # a 400.000 scritture stimate (circa 57.000 righe) senza distribuire la
+          # quota sul mese. Dal 5 dicembre tornano le regole normali (quota
+          # distribuita sul mese, aggiunte con calma).
+          TURSO_SPEND_BY: '2026-12-01T12:00:00Z'
+          TURSO_MAX_RUN_WRITES: '400000'
           TURSO_FRONT_LOAD_UNTIL: '2026-12-05T00:00:00Z'
           TURSO_ENDGAME_RATIO: '0.95'
           TURSO_ENDGAME_AT: '0.9'
@@ -101,8 +102,11 @@ jobs:
         run: node scripts/turso-worker-prepare.mjs
         env:
           READ_BUDGET: ${{ steps.budget.outputs.reads }}
-          # New work at most once a day; the other start only publishes.
+          # New work at most once a day; the other starts only publish.
           WORK_INTERVAL_MINUTES: '1380'
+          # Until 5 December (catalogue filling): new work after 20 minutes.
+          WORK_INTERVAL_FAST_UNTIL: '2026-12-05T00:00:00Z'
+          WORK_INTERVAL_FAST_MINUTES: '20'
       - name: Avvia PostgREST locale
         if: steps.prepare.outputs.mode == 'work'
         run: |
@@ -217,7 +221,7 @@ jobs:
         timeout-minutes: 10
         env:
           # off, dry (conta soltanto) o apply.
-          LEGACY_PROMOS: 'off'
+          LEGACY_PROMOS: 'dry'
         run: node --experimental-strip-types scripts/run-legacy-promos.mjs
       - name: "B · Confronto fonti"
         if: steps.prepare.outputs.mode == 'work' && steps.prepare.outputs.group == 'B'
