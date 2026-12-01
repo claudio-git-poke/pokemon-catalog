@@ -8,8 +8,15 @@ import {safeTursoError} from './turso-client.mjs'
 const log=value=>console.log(JSON.stringify(value))
 const output=async(key,value)=>{if(process.env.GITHUB_OUTPUT)await appendFile(process.env.GITHUB_OUTPUT,`${key}=${value}\n`)}
 let client,db,exit=0
+// Until WORK_INTERVAL_FAST_UNTIL (a filling period) new work may start after
+// WORK_INTERVAL_FAST_MINUTES instead of the normal interval.
+export function workInterval(env=process.env,now=Date.now()){
+ const until=Date.parse(env.WORK_INTERVAL_FAST_UNTIL||''),fast=Number(env.WORK_INTERVAL_FAST_MINUTES)
+ if(Number.isFinite(until)&&now<until&&fast>=0)return fast
+ return Number(env.WORK_INTERVAL_MINUTES||0)
+}
 async function recentWork(client){
- const minutes=Number(process.env.WORK_INTERVAL_MINUTES||0)
+ const minutes=workInterval()
  if(!(minutes>0))return false
  try{
   const last=Date.parse((await client.execute('SELECT last_work_at FROM _catalog_worker_state WHERE id=1')).rows[0]?.last_work_at||'')
