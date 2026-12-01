@@ -58,3 +58,11 @@ test('the worker step writes twin entries and photos once, and removes them when
   assert.deepEqual((await pg.query(`select entry_key from catalog_search_entries where entry_key like 'twin:%'`)).rows.map(r=>r.entry_key),['twin:2'])
  }finally{await pg.close()}
 })
+
+test('twin writes are retried after a lost connection',async()=>{
+ const {retry}=await import('../scripts/run-twin-traits.mjs')
+ let calls=0
+ const value=await retry(async()=>{calls++;if(calls<3)throw Error('fetch failed');return 'ok'},{wait:async()=>{}})
+ assert.equal(value,'ok');assert.equal(calls,3)
+ await assert.rejects(retry(async()=>{throw Error('fetch failed')},{attempts:2,wait:async()=>{}}),/fetch failed/)
+})
