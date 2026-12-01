@@ -69,11 +69,13 @@ jobs:
           TURSO_STOP_RATIO: '0.9'
           TURSO_STOP_RATIO_UNTIL: '2026-12-01T00:00:00Z'
           # 1-4 dicembre, riempimento del catalogo: ogni turno può pubblicare fino
-          # a 400.000 scritture stimate (circa 57.000 righe) senza distribuire la
-          # quota sul mese. Dal 5 dicembre tornano le regole normali (quota
+          # a 700.000 scritture stimate senza distribuire la quota sul mese. Il
+          # 1° dicembre il consumo reale è stato fra il 13% e il 78% della stima
+          # (contatore ufficiale, finestre di 2 ore), quindi al massimo ~550.000
+          # reali per turno. Dal 5 dicembre tornano le regole normali (quota
           # distribuita sul mese, aggiunte con calma).
           TURSO_SPEND_BY: '2026-12-01T12:00:00Z'
-          TURSO_MAX_RUN_WRITES: '400000'
+          TURSO_MAX_RUN_WRITES: '700000'
           TURSO_FRONT_LOAD_UNTIL: '2026-12-05T00:00:00Z'
           TURSO_ENDGAME_RATIO: '0.95'
           TURSO_ENDGAME_AT: '0.9'
