@@ -34,7 +34,7 @@ test('metadata filters match every language variant, years use the set sheets, c
  c.close()
 })
 test('counts are cached and reused across pages and photo filters',async()=>{
- const c=await fixture();let counts=0;const client={execute:async q=>{if(/GROUP BY/.test(q.sql))counts++;return c.execute(q)}}
+ const c=await fixture();let counts=0;const client={execute:async q=>{if(/count\(\*\)/.test(q.sql))counts++;return c.execute(q)}}
  for(const p of ['lingua=INT','lingua=INT&pagina=2','lingua=INT&foto=with'])await listCatalog(client,readFilters(new URLSearchParams(p)),{years:new Map()})
- assert.equal(counts,1);c.close()
+ assert.equal(counts,2,'two plain counts, once');c.close()
 })
