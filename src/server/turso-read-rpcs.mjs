@@ -50,9 +50,3 @@ export async function bindexContractReport(client){
  const row=(await client.execute(`SELECT count(*) cards,sum(CASE WHEN nome IS NULL OR trim(nome)='' OR numero<=0 OR (${invalidVariant}) OR (${invalidCode}) OR (${invalidMarket}) THEN 1 ELSE 0 END) blocking,sum(codice IS NULL) missing_code,count(cardmarket_url) canonical_cardmarket_pages,count(cardmarket_id) cardmarket_ids,sum(eliminata=1) tombstones FROM set_carte`)).rows[0]
  return {contract:'bindex-v1',...Object.fromEntries(Object.entries(row).map(([k,v])=>[k,Number(v||0)])),checked_at:new Date().toISOString()}
 }
-export async function variantCoverage(client){
- const terms=(await client.execute('SELECT _row FROM catalog_terms ORDER BY kind,label')).rows.map(r=>JSON.parse(r._row))
- const counts=new Map((await client.execute("SELECT j.value code,count(*) n FROM catalog_search_entries e,json_each(e.tags)j WHERE e.verification<>'catalog' GROUP BY j.value")).rows.map(r=>[r.code,Number(r.n)]))
- const indexed=Number((await client.execute("SELECT count(*) n FROM catalog_search_entries WHERE verification<>'catalog'")).rows[0].n),pending=Number((await client.execute('SELECT count(*) n FROM cards WHERE source_card_id IS NOT NULL AND traits_checked_at IS NULL')).rows[0].n)
- return {terms:terms.map(t=>({code:t.code,label:t.label,kind:t.kind,count:counts.get(t.code)||0})),indexed_printings:indexed,pending_cards:pending}
-}

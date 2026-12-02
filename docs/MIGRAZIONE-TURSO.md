@@ -364,3 +364,13 @@ sigla e i McDonald’s dello stesso anno). Foto esatta per carte giapponesi da
 gruppi giapponesi e inglesi/INT da gruppi inglesi; per le altre lingue foto di
 riferimento etichettata. Stima sulla copia del 26/11: ~2.290 esatte e ~3.550 di
 riferimento (parte già coperte dalle gemelle). `TCGPLAYER_PHOTOS: 'off'` lo spegne.
+
+## Pagine del sito (2 dicembre 2026)
+
+Per semplificare la consultazione sono state tolte quattro pagine:
+
+- `/varianti`: andava in errore dopo 30 secondi su Turso e ogni apertura leggeva tutte le stampe.
+- `/mancanti`: il vecchio strumento manuale per cercare foto, sostituito dai passi automatici del worker.
+- `/automazione` e `/copertura`: pagine tecniche di controllo, ricaricate ogni 2–15 secondi; il lavoro si segue dai log di GitHub Actions e dai workflow di sola lettura.
+
+I vecchi indirizzi rimandano alla pagina più vicina (`next.config.mjs`). Le funzioni pubbliche `catalog_variant_coverage`, `catalog_coverage_report`, `catalog_coverage_audit_report` e `catalog_cross_source_report`, usate solo da quelle pagine, non sono più esposte dall'API del sito. Il menu ora è: Catalogo, Senza foto, Identifica, Completezza, Simboli, Confezioni.
