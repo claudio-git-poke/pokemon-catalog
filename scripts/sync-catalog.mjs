@@ -22,7 +22,10 @@ export async function syncCatalog({ db, enrich = false, search = aggressiveSearc
   const log = createCatalogLogger({db,runId:run.id,summary})
   try {
     await log('Avvio: controllo catalogo e code di lavoro.', true)
-    if(enrich)await enrichCatalog({db,log})
+    // Only cards never checked: rechecking every TCGdex card (12-16k cards and
+    // entries per run, ~500k Turso writes) changed little. METADATA_RECHECK=on
+    // brings the periodic recheck back.
+    if(enrich)await enrichCatalog({db,log,onlyUnchecked:process.env.METADATA_RECHECK!=='on'})
     // A found flag with no URL must not keep a card outside the image queue.
     await check(db.from('cards').update({image_status:'missing',image_next_attempt_at:now()}).eq('image_status','found').is('image_url',null))
     await check(db.from('cards').update({image_status:'missing',image_next_attempt_at:now()}).eq('image_status','found').eq('image_url',''))
