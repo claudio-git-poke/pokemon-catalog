@@ -350,3 +350,17 @@ stampe asiatiche) come **foto di riferimento**: `image_status='placeholder'`,
 nell’inventario né nell’esportazione verso ricercaDB, e viene sostituita dalla
 foto esatta appena una fonte la trova. Lo step «Dati dalle gemelle» la scrive;
 non tocca mai foto scelte a mano o foto di altro tipo. Approvato dall’utente.
+
+## Foto da TCGplayer via TCGCSV (2 dicembre)
+
+Per i set che nessun’altra fonte libera copre (set giapponesi vecchi e promo,
+McDonald’s, kit allenatore, Classic Collection) lo step «Foto da TCGplayer
+(TCGCSV)» usa il catalogo TCGplayer scaricato da tcgcsv.com (gratuito, «permission
+is implicit»; le immagini restano di TCGplayer e il sito le mostra con fonte
+`tcgplayer`). `data/tcgplayer-groups.json` abbina 225 nostri set ai gruppi
+TCGplayer (`scripts/build-tcgplayer-groups.mjs`: gruppo tenuto solo se almeno il
+60% dei Pokémon coincide per numero e specie, preferendo il gruppo con la stessa
+sigla e i McDonald’s dello stesso anno). Foto esatta per carte giapponesi da
+gruppi giapponesi e inglesi/INT da gruppi inglesi; per le altre lingue foto di
+riferimento etichettata. Stima sulla copia del 26/11: ~2.290 esatte e ~3.550 di
+riferimento (parte già coperte dalle gemelle). `TCGPLAYER_PHOTOS: 'off'` lo spegne.
