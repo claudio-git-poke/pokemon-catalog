@@ -58,6 +58,11 @@ if(import.meta.url===`file://${process.argv[1]}`){
   const {chosen}=chooseGroup(cards,groups[categoryFor(sigla.split('@')[1])],{sigla})
   if(chosen)sets[sigla]={category:chosen.category,group:chosen.group,name:chosen.name,ratio:Math.round(chosen.ratio*100)/100,agree:chosen.agree,pokemon:chosen.pokemon}
  }
+ // Old Japanese promo lists with running numbers: matched by name (matchByName).
+ for(const [sigla,name] of [['SM-P@JP','SM-P: Sun & Moon Promos'],['XY-P@JP','XY-P: XY Promos']]){
+  const g=groups[85].find(x=>x.name===name)
+  if(g)sets[sigla]={category:85,group:g.groupId,name:g.name,mode:'name'}
+ }
  writeFileSync(new URL('../data/tcgplayer-groups.json',import.meta.url),JSON.stringify({generated_at:new Date().toISOString(),source:'tcgcsv.com (TCGplayer)',sets},null,1)+'\n')
  console.log(Object.keys(sets).length+' set abbinati su '+targets.length)
 }

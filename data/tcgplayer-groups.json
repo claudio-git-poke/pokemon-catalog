@@ -1,5 +1,5 @@
 {
- "generated_at": "2026-12-02T13:10:36.374Z",
+ "generated_at": "2026-12-02T13:44:07.027Z",
  "source": "tcgcsv.com (TCGplayer)",
  "sets": {
   "VS1@JP": {
@@ -1801,6 +1801,18 @@
    "ratio": 1,
    "agree": 145,
    "pokemon": 145
+  },
+  "SM-P@JP": {
+   "category": 85,
+   "group": 23881,
+   "name": "SM-P: Sun & Moon Promos",
+   "mode": "name"
+  },
+  "XY-P@JP": {
+   "category": 85,
+   "group": 23908,
+   "name": "XY-P: XY Promos",
+   "mode": "name"
   }
  }
 }

@@ -28,13 +28,31 @@ export const productNumber=product=>{
  const n=Number.parseInt(String(raw||'').replace(/^[A-Za-z.\s-]*/,''),10)
  return n>0?n:null
 }
-export const productName=product=>String(product.name||'').replace(/\s+-\s+[A-Za-z]*\d+\/?[A-Za-z0-9]*$/,'').replace(/\s*\((?:[^)]*)\)\s*$/,'').trim()
+export const productName=product=>String(product.name||'').replace(/\s+-\s+[A-Za-z]*\d+(?:\/[A-Za-z0-9-]+)?$/,'').replace(/\s*\((?:[^)]*)\)\s*$/,'').trim()
 export const isCard=product=>(product.extendedData||[]).some(e=>['Number','HP','Rarity','CardType'].includes(e.name))
 export const imageOf=product=>product.productId?`https://tcgplayer-cdn.tcgplayer.com/product/${product.productId}_in_1000x1000.jpg`:null
 const normal=value=>String(value||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9぀-ヿ一-鿿]+/g,'')
 const overlap=(a,b)=>[...a].some(x=>b.has(x))
 const only=(map,key)=>map.get(key)?.length===1?map.get(key)[0]:null
 
+// Promo sets with running numbers (old SM-P/XY-P lists): the same name, unique
+// in both lists or, among cards with that name, the only one within 8 numbers.
+export function matchByName(cards,products){
+ const items=products.filter(isCard).map(p=>({p,n:productNumber(p),name:normal(productName(p))})).filter(it=>it.name)
+ const byName=new Map(),ours=new Map()
+ for(const it of items){if(!byName.has(it.name))byName.set(it.name,[]);byName.get(it.name).push(it)}
+ for(const c of cards){const k=normal(c.nome);if(!ours.has(k))ours.set(k,[]);ours.get(k).push(c)}
+ const matches=[]
+ for(const c of cards){
+  const k=normal(c.nome),theirs=byName.get(k)||[]
+  if(!k||!theirs.length)continue
+  if(theirs.length===1&&ours.get(k).length===1){matches.push({card:c,product:theirs[0].p,how:'name'});continue}
+  const near=theirs.filter(it=>it.n&&Math.abs(it.n-Number(c.numero))<=8)
+  const rivals=ours.get(k).filter(o=>near.some(it=>Math.abs(it.n-Number(o.numero))<=8))
+  if(near.length===1&&rivals.length===1)matches.push({card:c,product:near[0].p,how:'name-near'})
+ }
+ return {matches,pokemon:cards.length,agree:matches.length,ratio:cards.length?matches.length/cards.length:0}
+}
 // cards: our cards of one set; products: one TCGplayer group.
 export function matchGroup(cards,products,{loose=false}={}){
  const items=products.filter(isCard).map(p=>({p,n:productNumber(p),species:speciesOf(productName(p)),name:normal(productName(p))}))
@@ -82,7 +100,7 @@ export const imageExists=async url=>{
 export async function runTcgplayerPhotos({db,mapping,fetchJson=politeJson(),exists=imageExists,minutes=20,log=console.log,clock=Date.now}){
  const deadline=clock()+minutes*60000-10000
  const sets=Object.keys(mapping)
- const cards=(await loadAll(()=>db.from('cards').select('id,sigla,lingua,numero,nome,image_status,image_url,image_source,manual_overrides').in('sigla',sets),{key:'id'}))
+ const cards=(await loadAll(()=>db.from('cards').select('id,sigla,lingua,numero,nome,source_uid,image_status,image_url,image_source,manual_overrides').in('sigla',sets),{key:'id'}))
  const bySet=new Map();for(const c of cards){if(!bySet.has(c.sigla))bySet.set(c.sigla,[]);bySet.get(c.sigla).push(c)}
  const stats={sets:0,exact:0,references:0,checked:0,noImage:0,stopped:false}
  for(const [sigla,entry] of Object.entries(mapping)){
@@ -92,7 +110,7 @@ export async function runTcgplayerPhotos({db,mapping,fetchJson=politeJson(),exis
   if(!waiting.length)continue
   stats.sets++
   const products=await fetchJson(`https://tcgcsv.com/tcgplayer/${entry.category}/${entry.group}/products`)
-  const {matches}=matchGroup(ours,products,{loose:entry.ratio>=0.9})
+  const {matches}=entry.mode==='name'?matchByName(ours.filter(c=>!c.source_uid),products):matchGroup(ours,products,{loose:entry.ratio>=0.9})
   const wanted=new Set(waiting.map(c=>c.id))
   for(const {card,product} of matches){
    if(!wanted.has(card.id))continue

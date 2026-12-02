@@ -56,3 +56,12 @@ test('same-language photos are exact, others are references, never over a photo 
  assert.equal(rows[3].image_url,'twin.png');assert.equal(rows[4].image_url,'ok.png')
  assert.equal(stats.exact,2);assert.equal(stats.references,1);assert.match(logs[0],/2 foto esatte e 1 di riferimento/)
 })
+
+test('old promo lists with running numbers match by name, or by name within 8 numbers',async()=>{
+ const {matchByName}=await import('../scripts/tcgplayer-photos.mjs')
+ assert.equal(productName({name:'Snorlax GX - 001/SM-P'}),'Snorlax GX')
+ const products=[product(1,'Snorlax GX - 001/SM-P','001/SM-P'),product(2,'Pikachu - 003/SM-P','003/SM-P'),product(3,'Pikachu - 040/SM-P','040/SM-P'),product(4,'Pikachu - 044/SM-P','044/SM-P')]
+ const cards=[{id:1,numero:2,nome:'Snorlax GX'},{id:2,numero:4,nome:'Pikachu'},{id:3,numero:42,nome:'Pikachu'},{id:4,numero:90,nome:'Mew'}]
+ const {matches}=matchByName(cards,products)
+ assert.deepEqual(matches.map(m=>[m.card.id,m.product.productId,m.how]),[[1,1,'name'],[2,2,'name-near']],'two Pikachu within 8 numbers of card 3: ambiguous, skipped')
+})
