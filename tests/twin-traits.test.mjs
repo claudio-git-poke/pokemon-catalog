@@ -66,3 +66,29 @@ test('twin writes are retried after a lost connection',async()=>{
  assert.equal(value,'ok');assert.equal(calls,3)
  await assert.rejects(retry(async()=>{throw Error('fetch failed')},{attempts:2,wait:async()=>{}}),/fetch failed/)
 })
+
+test('a card without any photo gets its twin in another language as a labelled reference',()=>{
+ const cards=[
+  {id:1,sigla:'SV08@INT',lingua:'INT',source_local_id:'012',nome:'Charizard',image_status:'found',image_url:'int.png'},
+  {id:2,sigla:'SSP@DE',lingua:'DE',numero:12,nome:'Glurak',image_status:'found',image_url:'de.png'},
+  {id:3,sigla:'SSP@FR',lingua:'FR',numero:12,nome:'Dracaufeu',image_status:'missing'},
+  {id:4,sigla:'SSP@ES',lingua:'ES',numero:12,nome:'Charizard',image_status:'placeholder',image_url:'int.png',image_source:'reference:INT'},
+  {id:5,sigla:'SSP@PT',lingua:'PT',numero:12,nome:'Pikachu',image_status:'missing'},
+  {id:6,sigla:'SSP@EN',lingua:'EN',numero:12,nome:'Charizard',image_status:'manual',image_url:'m.png'}]
+ const plan=planTwinTraits({cards,tags:new Map(),sheets})
+ assert.deepEqual(plan.photos,[],'no exact photo in the same language')
+ assert.deepEqual(plan.references.map(r=>[r.card.id,r.donor.id]),[[3,1]],'INT before DE; already set and different Pokémon skipped; manual photos are never touched')
+})
+test('the worker writes reference photos as placeholders and never over another photo',async()=>{
+ const pg=new PGlite();try{
+  await pg.exec(`create table cards(id bigint primary key,sigla text,lingua text,numero int,source_local_id text,nome text,image_status text,image_url text,image_source text,image_last_error text,manual_overrides jsonb default '{}');
+   create table catalog_search_entries(entry_key text primary key,card_id bigint references cards(id) on delete cascade,name text,set_code text,language text,collector_number text,tags text[] default '{}',facts jsonb default '{}',source_url text,source_payload jsonb default '{}',verification text,image_url text,label text,search_text text,release_code text,release_year int,denominator text,updated_at timestamptz);
+   insert into cards values(1,'SV08@INT','INT',12,'012','Charizard','found','int.png',null,null,'{}'),(2,'SSP@FR','FR',12,null,'Dracaufeu','missing',null,null,null,'{}'),(3,'SSP@DE','DE',12,null,'Glurak','placeholder','other.png','pokumon',null,'{}'),(4,'SSP@IT','IT',12,null,'Charizard','missing',null,null,null,'{"image_url":null}');`)
+  const db=postgresClient(pg)
+  const result=await runTwinTraits({db,sheets,log:()=>{}})
+  assert.equal(result.references,3)
+  const rows=Object.fromEntries((await pg.query('select id,image_url,image_status,image_source from cards order by id')).rows.map(r=>[r.id,r]))
+  assert.deepEqual([rows[2].image_url,rows[2].image_status,rows[2].image_source],['int.png','placeholder','reference:INT'])
+  assert.equal(rows[3].image_url,'other.png','an image of another kind stays');assert.equal(rows[4].image_url,null,'manual choice stays')
+ }finally{await pg.close()}
+})

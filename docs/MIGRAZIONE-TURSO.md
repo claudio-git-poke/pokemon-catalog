@@ -339,3 +339,14 @@ dopo l’analisi del workflow «Analisi pubblicazioni in attesa»). Da allora:
 - le code `catalog_inventory_dirty` e `catalog_export_pending` si pubblicano
   solo per voci il cui contenuto è cambiato (le rimozioni sempre);
 - i metadati già controllati si ricontrollano dopo 180 giorni invece di 14.
+
+## Foto di riferimento (2 dicembre)
+
+Una carta senza foto esatta prende, se esiste, la foto della stessa stampa in
+un’altra lingua (stesso set, numero e Pokémon; prima EN/INT, poi JP per le
+stampe asiatiche) come **foto di riferimento**: `image_status='placeholder'`,
+`image_source='reference:<lingua>'`. Il sito la mostra con l’etichetta
+«Riferimento · <lingua>»; non conta come foto nei totali, nei filtri,
+nell’inventario né nell’esportazione verso ricercaDB, e viene sostituita dalla
+foto esatta appena una fonte la trova. Lo step «Dati dalle gemelle» la scrive;
+non tocca mai foto scelte a mano o foto di altro tipo. Approvato dall’utente.
