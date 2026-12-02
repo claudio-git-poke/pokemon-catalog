@@ -86,17 +86,34 @@ export function openWorkerDelta(bytes,key,expectedDigest){
  return packet
 }
 
+// The same instant written two ways ("…08.461Z" on Turso, "…08.461+00:00" in
+// the local PostgreSQL copy) is the same value; a missing key equals null.
+const TIMESTAMP=/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}(?::\d{2}(?:\.\d+)?)?(?:Z|[+-]\d{2}(?::?\d{2})?)$/
+export function sameValue(a,b){
+ a=a??null;b=b??null
+ if(canonicalJson(a)===canonicalJson(b))return true
+ const instant=v=>Date.parse(v.replace(' ','T').replace(/([+-]\d{2})$/,'$1:00').replace(/([+-]\d{2})(\d{2})$/,'$1:$2'))
+ if(typeof a==='string'&&typeof b==='string'&&TIMESTAMP.test(a)&&TIMESTAMP.test(b)){const x=instant(a),y=instant(b);return Number.isFinite(x)&&x===y}
+ return false
+}
+export function sameRow(a,b){
+ if(a===null||b===null)return a===b
+ return [...new Set([...Object.keys(a),...Object.keys(b)])].every(key=>sameValue(a[key],b[key]))
+}
 // Apply only fields changed by this worker and still equal to its starting
 // snapshot. Newer concurrent values and explicit manual empty values win.
+// A delete applies only if nobody changed the row meanwhile (1-2 Dec 2026:
+// 393 legacy promo merges were silently kept because the timestamps differed
+// only in format).
 export function mergeWorkerChange(before,after,current){
- if(after===null)return before!==null&&current!==null&&canonicalJson(before)===canonicalJson(current)&&!Object.keys(current.manual_overrides||{}).length?{operation:'delete'}:{operation:'keep'}
+ if(after===null)return before!==null&&current!==null&&sameRow(before,current)&&!Object.keys(current.manual_overrides||{}).length?{operation:'delete'}:{operation:'keep'}
  if(current===null)return before===null?{operation:'write',row:after}:{operation:'keep'}
  if(before===null)return canonicalJson(after)===canonicalJson(current)?{operation:'keep'}:{operation:'conflict'}
  const row={...current}
  for(const key of new Set([...Object.keys(before),...Object.keys(after)])){
   if(key==='manual_overrides'||!Object.hasOwn(after,key))continue
   const old=before[key]??null,next=after[key]??null,latest=current[key]??null
-  if(canonicalJson(old)!==canonicalJson(next)&&canonicalJson(old)===canonicalJson(latest))row[key]=next
+  if(!sameValue(old,next)&&sameValue(old,latest))row[key]=next
  }
  for(const [key,value]of Object.entries(current.manual_overrides||{}))row[key]=value
  if(Object.hasOwn(current,'manual_overrides'))row.manual_overrides=current.manual_overrides??{}
