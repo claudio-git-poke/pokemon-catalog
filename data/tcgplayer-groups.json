@@ -1,0 +1,1806 @@
+{
+ "generated_at": "2026-12-02T13:10:36.374Z",
+ "source": "tcgcsv.com (TCGplayer)",
+ "sets": {
+  "VS1@JP": {
+   "category": 85,
+   "group": 24180,
+   "name": "Pokemon VS",
+   "ratio": 0.61,
+   "agree": 17,
+   "pokemon": 28
+  },
+  "E1@JP": {
+   "category": 85,
+   "group": 23730,
+   "name": "Base Expansion Pack",
+   "ratio": 0.9,
+   "agree": 35,
+   "pokemon": 39
+  },
+  "NEO4@JP": {
+   "category": 85,
+   "group": 23729,
+   "name": "Darkness, and to Light...",
+   "ratio": 0.9,
+   "agree": 26,
+   "pokemon": 29
+  },
+  "PCG4@JP": {
+   "category": 85,
+   "group": 24103,
+   "name": "Golden Sky, Silvery Ocean",
+   "ratio": 1,
+   "agree": 38,
+   "pokemon": 38
+  },
+  "EXP@JP": {
+   "category": 85,
+   "group": 23721,
+   "name": "Expansion Pack",
+   "ratio": 0.97,
+   "agree": 66,
+   "pokemon": 68
+  },
+  "PMCG1@JP": {
+   "category": 85,
+   "group": 23721,
+   "name": "Expansion Pack",
+   "ratio": 0.96,
+   "agree": 65,
+   "pokemon": 68
+  },
+  "PMCG6@JP": {
+   "category": 85,
+   "group": 23726,
+   "name": "Challenge from the Darkness",
+   "ratio": 0.89,
+   "agree": 64,
+   "pokemon": 72
+  },
+  "NEO1@JP": {
+   "category": 85,
+   "group": 23727,
+   "name": "Gold, Silver, to a New World...",
+   "ratio": 0.94,
+   "agree": 34,
+   "pokemon": 36
+  },
+  "PMCG5@JP": {
+   "category": 85,
+   "group": 23725,
+   "name": "Leaders' Stadium",
+   "ratio": 0.82,
+   "agree": 54,
+   "pokemon": 66
+  },
+  "E2@JP": {
+   "category": 85,
+   "group": 23731,
+   "name": "The Town on No Map",
+   "ratio": 0.93,
+   "agree": 40,
+   "pokemon": 43
+  },
+  "E4@JP": {
+   "category": 85,
+   "group": 23733,
+   "name": "Split Earth",
+   "ratio": 0.92,
+   "agree": 45,
+   "pokemon": 49
+  },
+  "E5@JP": {
+   "category": 85,
+   "group": 23734,
+   "name": "Mysterious Mountains",
+   "ratio": 0.94,
+   "agree": 31,
+   "pokemon": 33
+  },
+  "E3@JP": {
+   "category": 85,
+   "group": 23732,
+   "name": "Wind from the Sea",
+   "ratio": 1,
+   "agree": 40,
+   "pokemon": 40
+  },
+  "PCG5@JP": {
+   "category": 85,
+   "group": 24101,
+   "name": "Mirage Forest",
+   "ratio": 0.96,
+   "agree": 22,
+   "pokemon": 23
+  },
+  "PCG6@JP": {
+   "category": 85,
+   "group": 24085,
+   "name": "Holon Research Tower",
+   "ratio": 0.96,
+   "agree": 27,
+   "pokemon": 28
+  },
+  "PCG3@JP": {
+   "category": 85,
+   "group": 24135,
+   "name": "Rocket Gang Strikes Back",
+   "ratio": 0.94,
+   "agree": 34,
+   "pokemon": 36
+  },
+  "PCG1@JP": {
+   "category": 85,
+   "group": 24117,
+   "name": "Flight of Legends",
+   "ratio": 1,
+   "agree": 35,
+   "pokemon": 35
+  },
+  "PCG2@JP": {
+   "category": 85,
+   "group": 24114,
+   "name": "Clash of the Blue Sky",
+   "ratio": 1,
+   "agree": 36,
+   "pokemon": 36
+  },
+  "PCG8@JP": {
+   "category": 85,
+   "group": 24099,
+   "name": "Miracle Crystal",
+   "ratio": 1,
+   "agree": 24,
+   "pokemon": 24
+  },
+  "PCG9@JP": {
+   "category": 85,
+   "group": 24090,
+   "name": "Offense and Defense of the Furthest Ends",
+   "ratio": 0.97,
+   "agree": 33,
+   "pokemon": 34
+  },
+  "PMCG4@JP": {
+   "category": 85,
+   "group": 23724,
+   "name": "Rocket Gang",
+   "ratio": 1,
+   "agree": 53,
+   "pokemon": 53
+  },
+  "BW8A@JP": {
+   "category": 85,
+   "group": 23904,
+   "name": "BW8: Spiral Force",
+   "ratio": 1,
+   "agree": 50,
+   "pokemon": 50
+  },
+  "NEO2@JP": {
+   "category": 85,
+   "group": 23728,
+   "name": "Crossing the Ruins...",
+   "ratio": 0.76,
+   "agree": 19,
+   "pokemon": 25
+  },
+  "NEO3@JP": {
+   "category": 85,
+   "group": 23720,
+   "name": "Awakening Legends",
+   "ratio": 1,
+   "agree": 22,
+   "pokemon": 22
+  },
+  "PCG7@JP": {
+   "category": 85,
+   "group": 24084,
+   "name": "Holon Phantom",
+   "ratio": 0.96,
+   "agree": 25,
+   "pokemon": 26
+  },
+  "PCGA@JP": {
+   "category": 85,
+   "group": 24612,
+   "name": "Random Constructed Starter Decks (Venusaur/Charizard/Blastoise)",
+   "ratio": 1,
+   "agree": 42,
+   "pokemon": 42
+  },
+  "PMCG2@JP": {
+   "category": 85,
+   "group": 23722,
+   "name": "Pokemon Jungle",
+   "ratio": 1,
+   "agree": 46,
+   "pokemon": 46
+  },
+  "PMCG3@JP": {
+   "category": 85,
+   "group": 23723,
+   "name": "Mystery of the Fossils",
+   "ratio": 1,
+   "agree": 42,
+   "pokemon": 42
+  },
+  "WEB1@JP": {
+   "category": 85,
+   "group": 24141,
+   "name": "Pokemon Web",
+   "ratio": 0.93,
+   "agree": 14,
+   "pokemon": 15
+  },
+  "M-P@JP": {
+   "category": 85,
+   "group": 24423,
+   "name": "M-P Promotional Cards",
+   "ratio": 0.68,
+   "agree": 91,
+   "pokemon": 134
+  },
+  "S-P@JP": {
+   "category": 85,
+   "group": 23876,
+   "name": "S-P: Sword & Shield Promos",
+   "ratio": 0.74,
+   "agree": 326,
+   "pokemon": 438
+  },
+  "2019SM-FR@FR": {
+   "category": 3,
+   "group": 2555,
+   "name": "McDonald's Promos 2019",
+   "ratio": 0.29,
+   "agree": 12,
+   "pokemon": 41
+  },
+  "2018SM-FR@FR": {
+   "category": 3,
+   "group": 2364,
+   "name": "McDonald's Promos 2018",
+   "ratio": 0.2,
+   "agree": 8,
+   "pokemon": 40
+  },
+  "BASE1@IT": {
+   "category": 3,
+   "group": 604,
+   "name": "Base Set",
+   "ratio": 0.97,
+   "agree": 66,
+   "pokemon": 68
+  },
+  "BASE1@DE": {
+   "category": 3,
+   "group": 604,
+   "name": "Base Set",
+   "ratio": 0.96,
+   "agree": 66,
+   "pokemon": 69
+  },
+  "WAK@JP": {
+   "category": 85,
+   "group": 23939,
+   "name": "Everyone's Exciting Battle",
+   "ratio": 1,
+   "agree": 80,
+   "pokemon": 80
+  },
+  "ECARD2@DE": {
+   "category": 3,
+   "group": 1397,
+   "name": "Aquapolis",
+   "ratio": 0.7,
+   "agree": 109,
+   "pokemon": 155
+  },
+  "30TH-C@DE": {
+   "category": 3,
+   "group": 24837,
+   "name": "ME: 30th Celebration Classic Collection",
+   "ratio": 0.89,
+   "agree": 25,
+   "pokemon": 28
+  },
+  "30TH-C@ES": {
+   "category": 3,
+   "group": 24837,
+   "name": "ME: 30th Celebration Classic Collection",
+   "ratio": 0.89,
+   "agree": 25,
+   "pokemon": 28
+  },
+  "30TH-C@ES-LA": {
+   "category": 3,
+   "group": 24837,
+   "name": "ME: 30th Celebration Classic Collection",
+   "ratio": 0.89,
+   "agree": 25,
+   "pokemon": 28
+  },
+  "30TH-C@FR": {
+   "category": 3,
+   "group": 24837,
+   "name": "ME: 30th Celebration Classic Collection",
+   "ratio": 0.89,
+   "agree": 24,
+   "pokemon": 27
+  },
+  "30TH-C@INT": {
+   "category": 3,
+   "group": 24837,
+   "name": "ME: 30th Celebration Classic Collection",
+   "ratio": 0.89,
+   "agree": 25,
+   "pokemon": 28
+  },
+  "30TH-C@IT": {
+   "category": 3,
+   "group": 24837,
+   "name": "ME: 30th Celebration Classic Collection",
+   "ratio": 0.89,
+   "agree": 25,
+   "pokemon": 28
+  },
+  "30TH-C@PT": {
+   "category": 3,
+   "group": 24837,
+   "name": "ME: 30th Celebration Classic Collection",
+   "ratio": 0.89,
+   "agree": 25,
+   "pokemon": 28
+  },
+  "ECARD3@DE": {
+   "category": 3,
+   "group": 1372,
+   "name": "Skyridge",
+   "ratio": 0.77,
+   "agree": 118,
+   "pokemon": 153
+  },
+  "NEO1@DE": {
+   "category": 3,
+   "group": 1396,
+   "name": "Neo Genesis",
+   "ratio": 1,
+   "agree": 81,
+   "pokemon": 81
+  },
+  "ECARD1@DE": {
+   "category": 3,
+   "group": 1375,
+   "name": "Expedition",
+   "ratio": 1,
+   "agree": 136,
+   "pokemon": 136
+  },
+  "EX16@DE": {
+   "category": 3,
+   "group": 1383,
+   "name": "EX Power Keepers",
+   "ratio": 1,
+   "agree": 81,
+   "pokemon": 81
+  },
+  "CEL25CC@FR": {
+   "category": 3,
+   "group": 2931,
+   "name": "Celebrations: Classic Collection",
+   "ratio": 1,
+   "agree": 22,
+   "pokemon": 22
+  },
+  "CEL25CC@INT": {
+   "category": 3,
+   "group": 2931,
+   "name": "Celebrations: Classic Collection",
+   "ratio": 1,
+   "agree": 22,
+   "pokemon": 22
+  },
+  "EX10@DE": {
+   "category": 3,
+   "group": 1398,
+   "name": "EX Unseen Forces",
+   "ratio": 1,
+   "agree": 95,
+   "pokemon": 95
+  },
+  "EX1@DE": {
+   "category": 3,
+   "group": 1393,
+   "name": "EX Ruby and Sapphire",
+   "ratio": 1,
+   "agree": 87,
+   "pokemon": 87
+  },
+  "MFB": {
+   "category": 3,
+   "group": 23330,
+   "name": "My First Battle",
+   "ratio": 0.75,
+   "agree": 24,
+   "pokemon": 32
+  },
+  "EX9@DE": {
+   "category": 3,
+   "group": 1410,
+   "name": "EX Emerald",
+   "ratio": 0.99,
+   "agree": 85,
+   "pokemon": 86
+  },
+  "TK-HS-G@FR": {
+   "category": 3,
+   "group": 1540,
+   "name": "HGSS Trainer Kit: Gyarados & Raichu",
+   "ratio": 1,
+   "agree": 10,
+   "pokemon": 10
+  },
+  "TK-HS-R@FR": {
+   "category": 3,
+   "group": 1540,
+   "name": "HGSS Trainer Kit: Gyarados & Raichu",
+   "ratio": 1,
+   "agree": 10,
+   "pokemon": 10
+  },
+  "EX13@DE": {
+   "category": 3,
+   "group": 1379,
+   "name": "EX Holon Phantoms",
+   "ratio": 1,
+   "agree": 91,
+   "pokemon": 91
+  },
+  "EX15@DE": {
+   "category": 3,
+   "group": 1411,
+   "name": "EX Dragon Frontiers",
+   "ratio": 1,
+   "agree": 81,
+   "pokemon": 81
+  },
+  "EX4@DE": {
+   "category": 3,
+   "group": 1377,
+   "name": "EX Team Magma vs Team Aqua",
+   "ratio": 1,
+   "agree": 77,
+   "pokemon": 77
+  },
+  "ADVB@JP": {
+   "category": 85,
+   "group": 24132,
+   "name": "Torchic Constructed Starter Deck",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "EX11@DE": {
+   "category": 3,
+   "group": 1429,
+   "name": "EX Delta Species",
+   "ratio": 1,
+   "agree": 95,
+   "pokemon": 95
+  },
+  "EX6@DE": {
+   "category": 3,
+   "group": 1419,
+   "name": "EX FireRed & LeafGreen",
+   "ratio": 0.98,
+   "agree": 95,
+   "pokemon": 97
+  },
+  "HSZ@JP": {
+   "category": 85,
+   "group": 24863,
+   "name": "HSZ: National Beginning Set",
+   "ratio": 0.98,
+   "agree": 58,
+   "pokemon": 59
+  },
+  "EX14@DE": {
+   "category": 3,
+   "group": 1395,
+   "name": "EX Crystal Guardians",
+   "ratio": 1,
+   "agree": 82,
+   "pokemon": 82
+  },
+  "MG@JP": {
+   "category": 85,
+   "group": 24945,
+   "name": "mG: Mega Feraligatr ex, Mega Dragonite ex, and Mega Gengar ex Special Deck Set",
+   "ratio": 0.58,
+   "agree": 19,
+   "pokemon": 33
+  },
+  "TK-BW-E@FR": {
+   "category": 3,
+   "group": 1538,
+   "name": "BW Trainer Kit: Excadrill & Zoroark",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "TK-SM-R@INT": {
+   "category": 3,
+   "group": 2069,
+   "name": "SM Trainer Kit: Lycanroc & Alolan Raichu",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "TK-XY-N@FR": {
+   "category": 3,
+   "group": 1532,
+   "name": "XY Trainer Kit: Sylveon & Noivern",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "TK-XY-N@INT": {
+   "category": 3,
+   "group": 1532,
+   "name": "XY Trainer Kit: Sylveon & Noivern",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "TK-XY-SY@FR": {
+   "category": 3,
+   "group": 1532,
+   "name": "XY Trainer Kit: Sylveon & Noivern",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "TK-XY-SY@INT": {
+   "category": 3,
+   "group": 1532,
+   "name": "XY Trainer Kit: Sylveon & Noivern",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "M6A@JP": {
+   "category": 85,
+   "group": 24721,
+   "name": "M6a: MEGA Expansion 30th Celebration",
+   "ratio": 0.98,
+   "agree": 159,
+   "pokemon": 162
+  },
+  "S8B@JP": {
+   "category": 85,
+   "group": 23644,
+   "name": "S8b: VMAX Climax",
+   "ratio": 0.73,
+   "agree": 158,
+   "pokemon": 215
+  },
+  "SM12A@JP": {
+   "category": 85,
+   "group": 23709,
+   "name": "SM12a: TAG TEAM GX: Tag All Stars",
+   "ratio": 0.53,
+   "agree": 88,
+   "pokemon": 165
+  },
+  "TK-BW-Z@FR": {
+   "category": 3,
+   "group": 1538,
+   "name": "BW Trainer Kit: Excadrill & Zoroark",
+   "ratio": 1,
+   "agree": 14,
+   "pokemon": 14
+  },
+  "BASE5@DE": {
+   "category": 3,
+   "group": 1373,
+   "name": "Team Rocket",
+   "ratio": 1,
+   "agree": 68,
+   "pokemon": 68
+  },
+  "NEO4@DE": {
+   "category": 3,
+   "group": 1444,
+   "name": "Neo Destiny",
+   "ratio": 0.99,
+   "agree": 97,
+   "pokemon": 98
+  },
+  "TK-XY-B@FR": {
+   "category": 3,
+   "group": 1533,
+   "name": "XY Trainer Kit: Bisharp & Wigglytuff",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "TK-XY-B@INT": {
+   "category": 3,
+   "group": 1533,
+   "name": "XY Trainer Kit: Bisharp & Wigglytuff",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "TK-XY-W@FR": {
+   "category": 3,
+   "group": 1533,
+   "name": "XY Trainer Kit: Bisharp & Wigglytuff",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "TK-XY-W@INT": {
+   "category": 3,
+   "group": 1533,
+   "name": "XY Trainer Kit: Bisharp & Wigglytuff",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "S8@JP": {
+   "category": 85,
+   "group": 23627,
+   "name": "S8: Fusion Arts",
+   "ratio": 1,
+   "agree": 105,
+   "pokemon": 105
+  },
+  "TK-XY-LATIA@FR": {
+   "category": 3,
+   "group": 1536,
+   "name": "XY Trainer Kit: Latias & Latios",
+   "ratio": 1,
+   "agree": 16,
+   "pokemon": 16
+  },
+  "TK-XY-LATIA@INT": {
+   "category": 3,
+   "group": 1536,
+   "name": "XY Trainer Kit: Latias & Latios",
+   "ratio": 1,
+   "agree": 16,
+   "pokemon": 16
+  },
+  "TK-XY-LATIO@FR": {
+   "category": 3,
+   "group": 1536,
+   "name": "XY Trainer Kit: Latias & Latios",
+   "ratio": 1,
+   "agree": 16,
+   "pokemon": 16
+  },
+  "TK-XY-LATIO@INT": {
+   "category": 3,
+   "group": 1536,
+   "name": "XY Trainer Kit: Latias & Latios",
+   "ratio": 1,
+   "agree": 16,
+   "pokemon": 16
+  },
+  "TK-XY-SU@FR": {
+   "category": 3,
+   "group": 1796,
+   "name": "XY Trainer Kit: Pikachu Libre & Suicune",
+   "ratio": 1,
+   "agree": 16,
+   "pokemon": 16
+  },
+  "TK-XY-SU@INT": {
+   "category": 3,
+   "group": 1796,
+   "name": "XY Trainer Kit: Pikachu Libre & Suicune",
+   "ratio": 1,
+   "agree": 16,
+   "pokemon": 16
+  },
+  "2014XY@FR": {
+   "category": 3,
+   "group": 1692,
+   "name": "McDonald's Promos 2014",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "2014XY@INT": {
+   "category": 3,
+   "group": 1692,
+   "name": "McDonald's Promos 2014",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "2015XY@FR": {
+   "category": 3,
+   "group": 1694,
+   "name": "McDonald's Promos 2015",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "2015XY@INT": {
+   "category": 3,
+   "group": 1694,
+   "name": "McDonald's Promos 2015",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "2017SM@FR": {
+   "category": 3,
+   "group": 2148,
+   "name": "McDonald's Promos 2017",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "2017SM@INT": {
+   "category": 3,
+   "group": 2148,
+   "name": "McDonald's Promos 2017",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "2018SM@INT": {
+   "category": 3,
+   "group": 2364,
+   "name": "McDonald's Promos 2018",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "DC1@PT": {
+   "category": 3,
+   "group": 1525,
+   "name": "Double Crisis",
+   "ratio": 1,
+   "agree": 22,
+   "pokemon": 22
+  },
+  "EX8@DE": {
+   "category": 3,
+   "group": 1404,
+   "name": "EX Deoxys",
+   "ratio": 1,
+   "agree": 96,
+   "pokemon": 96
+  },
+  "S6H@JP": {
+   "category": 85,
+   "group": 23623,
+   "name": "S6H: Silver Lance",
+   "ratio": 1,
+   "agree": 75,
+   "pokemon": 75
+  },
+  "S6K@JP": {
+   "category": 85,
+   "group": 23624,
+   "name": "S6K: Jet-Black Spirit",
+   "ratio": 0.99,
+   "agree": 73,
+   "pokemon": 74
+  },
+  "TK-XY-P@FR": {
+   "category": 3,
+   "group": 1796,
+   "name": "XY Trainer Kit: Pikachu Libre & Suicune",
+   "ratio": 1,
+   "agree": 18,
+   "pokemon": 18
+  },
+  "TK-XY-P@INT": {
+   "category": 3,
+   "group": 1796,
+   "name": "XY Trainer Kit: Pikachu Libre & Suicune",
+   "ratio": 1,
+   "agree": 18,
+   "pokemon": 18
+  },
+  "EX12@DE": {
+   "category": 3,
+   "group": 1378,
+   "name": "EX Legend Maker",
+   "ratio": 1,
+   "agree": 82,
+   "pokemon": 82
+  },
+  "S7D@JP": {
+   "category": 85,
+   "group": 23625,
+   "name": "S7D: Skyscraping Perfection",
+   "ratio": 1,
+   "agree": 69,
+   "pokemon": 69
+  },
+  "TK-XY-SU@IT": {
+   "category": 3,
+   "group": 1796,
+   "name": "XY Trainer Kit: Pikachu Libre & Suicune",
+   "ratio": 1,
+   "agree": 16,
+   "pokemon": 16
+  },
+  "DP@EN": {
+   "category": 3,
+   "group": 1430,
+   "name": "Diamond and Pearl",
+   "ratio": 0.66,
+   "agree": 107,
+   "pokemon": 161
+  },
+  "S5I@JP": {
+   "category": 85,
+   "group": 23621,
+   "name": "S5I: Single Strike Master",
+   "ratio": 1,
+   "agree": 73,
+   "pokemon": 73
+  },
+  "S5R@JP": {
+   "category": 85,
+   "group": 23622,
+   "name": "S5R: Rapid Strike Master",
+   "ratio": 1,
+   "agree": 73,
+   "pokemon": 73
+  },
+  "SM1P@JP": {
+   "category": 85,
+   "group": 23880,
+   "name": "sm1+: Enhanced Expansion Pack Sun & Moon",
+   "ratio": 1,
+   "agree": 58,
+   "pokemon": 58
+  },
+  "EX2@DE": {
+   "category": 3,
+   "group": 1392,
+   "name": "EX Sandstorm",
+   "ratio": 1,
+   "agree": 91,
+   "pokemon": 91
+  },
+  "HGSSP@FR": {
+   "category": 3,
+   "group": 1453,
+   "name": "HGSS Promos",
+   "ratio": 0.92,
+   "agree": 22,
+   "pokemon": 24
+  },
+  "HGSSP@INT": {
+   "category": 3,
+   "group": 1453,
+   "name": "HGSS Promos",
+   "ratio": 0.92,
+   "agree": 22,
+   "pokemon": 24
+  },
+  "S10B@JP": {
+   "category": 85,
+   "group": 23641,
+   "name": "S10b: Pokemon GO",
+   "ratio": 0.96,
+   "agree": 76,
+   "pokemon": 79
+  },
+  "S8A@JP": {
+   "category": 85,
+   "group": 23638,
+   "name": "S8a: 25th Anniversary Collection",
+   "ratio": 0.48,
+   "agree": 15,
+   "pokemon": 31
+  },
+  "SM10@JP": {
+   "category": 85,
+   "group": 23689,
+   "name": "SM10: Double Blaze",
+   "ratio": 0.99,
+   "agree": 96,
+   "pokemon": 97
+  },
+  "SM11@JP": {
+   "category": 85,
+   "group": 23690,
+   "name": "SM11: Miracle Twin",
+   "ratio": 1,
+   "agree": 95,
+   "pokemon": 95
+  },
+  "SM12@JP": {
+   "category": 85,
+   "group": 23691,
+   "name": "SM12: Alter Genesis",
+   "ratio": 1,
+   "agree": 101,
+   "pokemon": 101
+  },
+  "SM1@DE": {
+   "category": 3,
+   "group": 1863,
+   "name": "SM Base Set",
+   "ratio": 1,
+   "agree": 131,
+   "pokemon": 131
+  },
+  "SM6B@JP": {
+   "category": 85,
+   "group": 23697,
+   "name": "SM6b: Champion Road",
+   "ratio": 0.98,
+   "agree": 63,
+   "pokemon": 64
+  },
+  "SM9@JP": {
+   "category": 85,
+   "group": 23688,
+   "name": "SM9: Tag Bolt",
+   "ratio": 0.99,
+   "agree": 95,
+   "pokemon": 96
+  },
+  "MC@JP": {
+   "category": 85,
+   "group": 24567,
+   "name": "MC: Start Deck 100 Battle Collection",
+   "ratio": 0.85,
+   "agree": 551,
+   "pokemon": 652
+  },
+  "S12A@JP": {
+   "category": 85,
+   "group": 23645,
+   "name": "S12a: VSTAR Universe",
+   "ratio": 0.73,
+   "agree": 143,
+   "pokemon": 197
+  },
+  "SM2P@JP": {
+   "category": 85,
+   "group": 23693,
+   "name": "SM2+: Facing a New Trial",
+   "ratio": 1,
+   "agree": 59,
+   "pokemon": 59
+  },
+  "SM6@JP": {
+   "category": 85,
+   "group": 23685,
+   "name": "SM6: Forbidden Light",
+   "ratio": 1,
+   "agree": 89,
+   "pokemon": 89
+  },
+  "SM7@JP": {
+   "category": 85,
+   "group": 23686,
+   "name": "SM7: Sky-Splitting Charisma",
+   "ratio": 1,
+   "agree": 91,
+   "pokemon": 91
+  },
+  "SM8@JP": {
+   "category": 85,
+   "group": 23687,
+   "name": "SM8: Super-Burst Impact",
+   "ratio": 1,
+   "agree": 89,
+   "pokemon": 89
+  },
+  "SV-P@JP": {
+   "category": 85,
+   "group": 23779,
+   "name": "SV-P Promotional Cards",
+   "ratio": 0.93,
+   "agree": 264,
+   "pokemon": 285
+  },
+  "2024SV@ES": {
+   "category": 3,
+   "group": 24163,
+   "name": "McDonald's Promos 2024",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "2024SV@FR": {
+   "category": 3,
+   "group": 24163,
+   "name": "McDonald's Promos 2024",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "2024SV@INT": {
+   "category": 3,
+   "group": 24163,
+   "name": "McDonald's Promos 2024",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "2024SV@IT": {
+   "category": 3,
+   "group": 24163,
+   "name": "McDonald's Promos 2024",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "BW-P@JP": {
+   "category": 85,
+   "group": 24342,
+   "name": "BW-P Promotional cards",
+   "ratio": 0.85,
+   "agree": 170,
+   "pokemon": 199
+  },
+  "EX3@DE": {
+   "category": 3,
+   "group": 1376,
+   "name": "EX Dragon",
+   "ratio": 1,
+   "agree": 93,
+   "pokemon": 93
+  },
+  "S1W@JP": {
+   "category": 85,
+   "group": 23616,
+   "name": "S1W: Sword",
+   "ratio": 1,
+   "agree": 61,
+   "pokemon": 61
+  },
+  "SM10A@JP": {
+   "category": 85,
+   "group": 23703,
+   "name": "SM10a: GG End",
+   "ratio": 1,
+   "agree": 60,
+   "pokemon": 60
+  },
+  "SM10B@JP": {
+   "category": 85,
+   "group": 23704,
+   "name": "SM10b: Sky Legend",
+   "ratio": 0.98,
+   "agree": 55,
+   "pokemon": 56
+  },
+  "SM11A@JP": {
+   "category": 85,
+   "group": 23705,
+   "name": "SM11a: Remix Bout",
+   "ratio": 1,
+   "agree": 65,
+   "pokemon": 65
+  },
+  "SM11B@JP": {
+   "category": 85,
+   "group": 23706,
+   "name": "SM11b: Dream League",
+   "ratio": 0.97,
+   "agree": 60,
+   "pokemon": 62
+  },
+  "SM1M@JP": {
+   "category": 85,
+   "group": 23676,
+   "name": "SM1M: Collection Moon",
+   "ratio": 1,
+   "agree": 64,
+   "pokemon": 64
+  },
+  "SM1S@JP": {
+   "category": 85,
+   "group": 23675,
+   "name": "SM1S: Collection Sun",
+   "ratio": 1,
+   "agree": 66,
+   "pokemon": 66
+  },
+  "SM2L@JP": {
+   "category": 85,
+   "group": 23678,
+   "name": "SM2L: Alolan Moonlight",
+   "ratio": 1,
+   "agree": 57,
+   "pokemon": 57
+  },
+  "SM3H@JP": {
+   "category": 85,
+   "group": 23679,
+   "name": "SM3H: To Have Seen the Battle Rainbow",
+   "ratio": 1,
+   "agree": 58,
+   "pokemon": 58
+  },
+  "SM3N@JP": {
+   "category": 85,
+   "group": 23680,
+   "name": "SM3N: Darkness that Consumes Light",
+   "ratio": 1,
+   "agree": 56,
+   "pokemon": 56
+  },
+  "SM4A@JP": {
+   "category": 85,
+   "group": 23682,
+   "name": "SM4A: Ultradimensional Beasts",
+   "ratio": 1,
+   "agree": 56,
+   "pokemon": 56
+  },
+  "SM4S@JP": {
+   "category": 85,
+   "group": 23681,
+   "name": "SM4S: Awakened Heroes",
+   "ratio": 1,
+   "agree": 57,
+   "pokemon": 57
+  },
+  "SM5P@JP": {
+   "category": 85,
+   "group": 23695,
+   "name": "SM5+: Ultra Force",
+   "ratio": 1,
+   "agree": 46,
+   "pokemon": 46
+  },
+  "SM6A@JP": {
+   "category": 85,
+   "group": 23696,
+   "name": "SM6a: Dragon Storm",
+   "ratio": 1,
+   "agree": 51,
+   "pokemon": 51
+  },
+  "SM7A@JP": {
+   "category": 85,
+   "group": 23698,
+   "name": "SM7a: Thunderclap Spark",
+   "ratio": 0.96,
+   "agree": 55,
+   "pokemon": 57
+  },
+  "SM7B@JP": {
+   "category": 85,
+   "group": 23699,
+   "name": "SM7b: Fairy Rise",
+   "ratio": 1,
+   "agree": 53,
+   "pokemon": 53
+  },
+  "SM8A@JP": {
+   "category": 85,
+   "group": 23700,
+   "name": "SM8a: Dark Order",
+   "ratio": 1,
+   "agree": 56,
+   "pokemon": 56
+  },
+  "SM8B@JP": {
+   "category": 85,
+   "group": 23708,
+   "name": "SM8b: GX Ultra Shiny",
+   "ratio": 0.56,
+   "agree": 118,
+   "pokemon": 211
+  },
+  "SM9A@JP": {
+   "category": 85,
+   "group": 23701,
+   "name": "SM9a: Night Unison",
+   "ratio": 1,
+   "agree": 52,
+   "pokemon": 52
+  },
+  "SM9B@JP": {
+   "category": 85,
+   "group": 23702,
+   "name": "SM9b: Full Metal Wall",
+   "ratio": 0.96,
+   "agree": 55,
+   "pokemon": 57
+  },
+  "SV11B@JP": {
+   "category": 85,
+   "group": 24349,
+   "name": "SV11B: Black Bolt",
+   "ratio": 0.56,
+   "agree": 182,
+   "pokemon": 326
+  },
+  "TK-SM-R@FR": {
+   "category": 3,
+   "group": 2069,
+   "name": "SM Trainer Kit: Lycanroc & Alolan Raichu",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "2023SV@ES": {
+   "category": 3,
+   "group": 23306,
+   "name": "McDonald's Promos 2023",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "2023SV@FR": {
+   "category": 3,
+   "group": 23306,
+   "name": "McDonald's Promos 2023",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "2023SV@INT": {
+   "category": 3,
+   "group": 23306,
+   "name": "McDonald's Promos 2023",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "2023SV@IT": {
+   "category": 3,
+   "group": 23306,
+   "name": "McDonald's Promos 2023",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "BTV@JP": {
+   "category": 85,
+   "group": 23934,
+   "name": "Battle Theme Deck: Victini",
+   "ratio": 0.69,
+   "agree": 22,
+   "pokemon": 32
+  },
+  "LOST ORIGIN@EN": {
+   "category": 3,
+   "group": 3118,
+   "name": "SWSH11: Lost Origin",
+   "ratio": 1,
+   "agree": 4,
+   "pokemon": 4
+  },
+  "SM2K@JP": {
+   "category": 85,
+   "group": 23677,
+   "name": "SM2K: Islands Await You",
+   "ratio": 1,
+   "agree": 59,
+   "pokemon": 59
+  },
+  "SM5M@JP": {
+   "category": 85,
+   "group": 23684,
+   "name": "SM5M: Ultra Moon",
+   "ratio": 1,
+   "agree": 62,
+   "pokemon": 62
+  },
+  "SM5S@JP": {
+   "category": 85,
+   "group": 23683,
+   "name": "SM5S: Ultra Sun",
+   "ratio": 0.97,
+   "agree": 62,
+   "pokemon": 64
+  },
+  "TK-SM-L@FR": {
+   "category": 3,
+   "group": 2069,
+   "name": "SM Trainer Kit: Lycanroc & Alolan Raichu",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "TK-SM-L@INT": {
+   "category": 3,
+   "group": 2069,
+   "name": "SM Trainer Kit: Lycanroc & Alolan Raichu",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "UNIFIED MINDS@EN": {
+   "category": 3,
+   "group": 2464,
+   "name": "SM - Unified Minds",
+   "ratio": 1,
+   "agree": 3,
+   "pokemon": 3
+  },
+  "XY12@PT": {
+   "category": 3,
+   "group": 1842,
+   "name": "XY - Evolutions",
+   "ratio": 1,
+   "agree": 86,
+   "pokemon": 86
+  },
+  "BASE3@DE": {
+   "category": 3,
+   "group": 630,
+   "name": "Fossil",
+   "ratio": 1,
+   "agree": 57,
+   "pokemon": 57
+  },
+  "DPP@DE": {
+   "category": 3,
+   "group": 1421,
+   "name": "Diamond and Pearl Promos",
+   "ratio": 0.67,
+   "agree": 34,
+   "pokemon": 51
+  },
+  "DPP@FR": {
+   "category": 3,
+   "group": 1421,
+   "name": "Diamond and Pearl Promos",
+   "ratio": 0.65,
+   "agree": 24,
+   "pokemon": 37
+  },
+  "FATES COLLIDE@EN": {
+   "category": 3,
+   "group": 1780,
+   "name": "XY - Fates Collide",
+   "ratio": 1,
+   "agree": 4,
+   "pokemon": 4
+  },
+  "MF@JP": {
+   "category": 85,
+   "group": 24856,
+   "name": "MF: 30th CELEBRATION Premium Deck Set Espeon & Umbreon",
+   "ratio": 1,
+   "agree": 31,
+   "pokemon": 31
+  },
+  "MYSTERIOUS TREASURES@EN": {
+   "category": 3,
+   "group": 1368,
+   "name": "Mysterious Treasures",
+   "ratio": 1,
+   "agree": 4,
+   "pokemon": 4
+  },
+  "NEO2@DE": {
+   "category": 3,
+   "group": 1434,
+   "name": "Neo Discovery",
+   "ratio": 1,
+   "agree": 70,
+   "pokemon": 70
+  },
+  "NEO3@DE": {
+   "category": 3,
+   "group": 1389,
+   "name": "Neo Revelation",
+   "ratio": 0.98,
+   "agree": 60,
+   "pokemon": 61
+  },
+  "PARADOX RIFT@EN": {
+   "category": 3,
+   "group": 23286,
+   "name": "SV04: Paradox Rift",
+   "ratio": 1,
+   "agree": 4,
+   "pokemon": 4
+  },
+  "PRIMAL CLASH@EN": {
+   "category": 3,
+   "group": 1509,
+   "name": "XY - Primal Clash",
+   "ratio": 1,
+   "agree": 3,
+   "pokemon": 3
+  },
+  "SM3P@JP": {
+   "category": 85,
+   "group": 23694,
+   "name": "SM3+: Shining Legends",
+   "ratio": 1,
+   "agree": 68,
+   "pokemon": 68
+  },
+  "SM4P@JP": {
+   "category": 85,
+   "group": 23707,
+   "name": "SM4+: GX Battle Boost",
+   "ratio": 0.99,
+   "agree": 104,
+   "pokemon": 105
+  },
+  "TEAM UP@EN": {
+   "category": 3,
+   "group": 2377,
+   "name": "SM - Team Up",
+   "ratio": 1,
+   "agree": 3,
+   "pokemon": 3
+  },
+  "TK-EX-M@FR": {
+   "category": 3,
+   "group": 1542,
+   "name": "EX Trainer Kit 2: Plusle & Minun",
+   "ratio": 1,
+   "agree": 7,
+   "pokemon": 7
+  },
+  "TK-EX-P@FR": {
+   "category": 3,
+   "group": 1542,
+   "name": "EX Trainer Kit 2: Plusle & Minun",
+   "ratio": 1,
+   "agree": 7,
+   "pokemon": 7
+  },
+  "MEP@INT": {
+   "category": 3,
+   "group": 24451,
+   "name": "ME: Mega Evolution Promo",
+   "ratio": 0.72,
+   "agree": 79,
+   "pokemon": 109
+  },
+  "S4A@JP": {
+   "category": 85,
+   "group": 23643,
+   "name": "S4a: Shiny Star V",
+   "ratio": 0.67,
+   "agree": 192,
+   "pokemon": 288
+  },
+  "SVP@INT": {
+   "category": 3,
+   "group": 22872,
+   "name": "SV: Scarlet & Violet Promo Cards",
+   "ratio": 0.66,
+   "agree": 143,
+   "pokemon": 216
+  },
+  "TK-DP-L@FR": {
+   "category": 3,
+   "group": 1541,
+   "name": "DP Trainer Kit: Manaphy & Lucario",
+   "ratio": 1,
+   "agree": 7,
+   "pokemon": 7
+  },
+  "TK-DP-M@FR": {
+   "category": 3,
+   "group": 1541,
+   "name": "DP Trainer Kit: Manaphy & Lucario",
+   "ratio": 1,
+   "agree": 8,
+   "pokemon": 8
+  },
+  "TK-XY-W@IT": {
+   "category": 3,
+   "group": 1533,
+   "name": "XY Trainer Kit: Bisharp & Wigglytuff",
+   "ratio": 1,
+   "agree": 15,
+   "pokemon": 15
+  },
+  "XY10@PT": {
+   "category": 3,
+   "group": 1780,
+   "name": "XY - Fates Collide",
+   "ratio": 1,
+   "agree": 106,
+   "pokemon": 106
+  },
+  "EX LEGEND MAKER@EN": {
+   "category": 3,
+   "group": 1378,
+   "name": "EX Legend Maker",
+   "ratio": 1,
+   "agree": 3,
+   "pokemon": 3
+  },
+  "MAJESTIC DAWN@EN": {
+   "category": 3,
+   "group": 1390,
+   "name": "Majestic Dawn",
+   "ratio": 1,
+   "agree": 3,
+   "pokemon": 3
+  },
+  "NP@FR": {
+   "category": 3,
+   "group": 1423,
+   "name": "Nintendo Promos",
+   "ratio": 0.94,
+   "agree": 17,
+   "pokemon": 18
+  },
+  "PLASMA BLAST@EN": {
+   "category": 3,
+   "group": 1370,
+   "name": "Plasma Blast",
+   "ratio": 1,
+   "agree": 3,
+   "pokemon": 3
+  },
+  "TK-EX-LATIA@FR": {
+   "category": 3,
+   "group": 1543,
+   "name": "EX Trainer Kit 1: Latias & Latios",
+   "ratio": 1,
+   "agree": 7,
+   "pokemon": 7
+  },
+  "TK-EX-LATIO@FR": {
+   "category": 3,
+   "group": 1543,
+   "name": "EX Trainer Kit 1: Latias & Latios",
+   "ratio": 1,
+   "agree": 7,
+   "pokemon": 7
+  },
+  "TK-HS-G@INT": {
+   "category": 3,
+   "group": 1540,
+   "name": "HGSS Trainer Kit: Gyarados & Raichu",
+   "ratio": 1,
+   "agree": 10,
+   "pokemon": 10
+  },
+  "TK-XY-LATIO@IT": {
+   "category": 3,
+   "group": 1536,
+   "name": "XY Trainer Kit: Latias & Latios",
+   "ratio": 1,
+   "agree": 16,
+   "pokemon": 16
+  },
+  "TK-XY-N@IT": {
+   "category": 3,
+   "group": 1532,
+   "name": "XY Trainer Kit: Sylveon & Noivern",
+   "ratio": 1,
+   "agree": 12,
+   "pokemon": 12
+  },
+  "TK-XY-P@IT": {
+   "category": 3,
+   "group": 1796,
+   "name": "XY Trainer Kit: Pikachu Libre & Suicune",
+   "ratio": 1,
+   "agree": 18,
+   "pokemon": 18
+  },
+  "XY9@PT": {
+   "category": 3,
+   "group": 1701,
+   "name": "XY - BREAKpoint",
+   "ratio": 1,
+   "agree": 106,
+   "pokemon": 106
+  },
+  "BASE2@DE": {
+   "category": 3,
+   "group": 635,
+   "name": "Jungle",
+   "ratio": 1,
+   "agree": 62,
+   "pokemon": 62
+  },
+  "BASE2@IT": {
+   "category": 3,
+   "group": 635,
+   "name": "Jungle",
+   "ratio": 1,
+   "agree": 62,
+   "pokemon": 62
+  },
+  "XY2@PT": {
+   "category": 3,
+   "group": 1464,
+   "name": "XY - Flashfire",
+   "ratio": 1,
+   "agree": 94,
+   "pokemon": 94
+  },
+  "XY6@PT": {
+   "category": 3,
+   "group": 1534,
+   "name": "XY - Roaring Skies",
+   "ratio": 1,
+   "agree": 95,
+   "pokemon": 95
+  },
+  "BASEP@FR": {
+   "category": 3,
+   "group": 1418,
+   "name": "WoTC Promo",
+   "ratio": 0.96,
+   "agree": 24,
+   "pokemon": 25
+  },
+  "DET1@INT": {
+   "category": 3,
+   "group": 2409,
+   "name": "Detective Pikachu",
+   "ratio": 1,
+   "agree": 18,
+   "pokemon": 18
+  },
+  "HGSS1@DE": {
+   "category": 3,
+   "group": 1402,
+   "name": "HeartGold SoulSilver",
+   "ratio": 0.99,
+   "agree": 98,
+   "pokemon": 99
+  },
+  "HGSS1@FR": {
+   "category": 3,
+   "group": 1402,
+   "name": "HeartGold SoulSilver",
+   "ratio": 0.99,
+   "agree": 96,
+   "pokemon": 97
+  },
+  "HGSS2@DE": {
+   "category": 3,
+   "group": 1399,
+   "name": "Unleashed",
+   "ratio": 1,
+   "agree": 82,
+   "pokemon": 82
+  },
+  "HGSS2@FR": {
+   "category": 3,
+   "group": 1399,
+   "name": "Unleashed",
+   "ratio": 1,
+   "agree": 82,
+   "pokemon": 82
+  },
+  "HGSS3@DE": {
+   "category": 3,
+   "group": 1403,
+   "name": "Undaunted",
+   "ratio": 1,
+   "agree": 79,
+   "pokemon": 79
+  },
+  "HGSS3@FR": {
+   "category": 3,
+   "group": 1403,
+   "name": "Undaunted",
+   "ratio": 1,
+   "agree": 80,
+   "pokemon": 80
+  },
+  "HGSS4@DE": {
+   "category": 3,
+   "group": 1381,
+   "name": "Triumphant",
+   "ratio": 0.99,
+   "agree": 93,
+   "pokemon": 94
+  },
+  "HGSS4@FR": {
+   "category": 3,
+   "group": 1381,
+   "name": "Triumphant",
+   "ratio": 0.99,
+   "agree": 93,
+   "pokemon": 94
+  },
+  "ME03@ES": {
+   "category": 3,
+   "group": 24587,
+   "name": "ME03: Perfect Order",
+   "ratio": 1,
+   "agree": 91,
+   "pokemon": 91
+  },
+  "ME04@ES": {
+   "category": 3,
+   "group": 24655,
+   "name": "ME04: Chaos Rising",
+   "ratio": 1,
+   "agree": 98,
+   "pokemon": 98
+  },
+  "ME05@ES": {
+   "category": 3,
+   "group": 24688,
+   "name": "ME05: Pitch Black",
+   "ratio": 0.99,
+   "agree": 94,
+   "pokemon": 95
+  },
+  "ME05@PT": {
+   "category": 3,
+   "group": 24688,
+   "name": "ME05: Pitch Black",
+   "ratio": 1,
+   "agree": 94,
+   "pokemon": 94
+  },
+  "NINTENDO BLACK STAR@EN": {
+   "category": 3,
+   "group": 1423,
+   "name": "Nintendo Promos",
+   "ratio": 0.77,
+   "agree": 40,
+   "pokemon": 52
+  },
+  "SVJL@JP": {
+   "category": 85,
+   "group": 23796,
+   "name": "SV: Terastal Charizard ex Battle Master Deck",
+   "ratio": 1,
+   "agree": 20,
+   "pokemon": 20
+  },
+  "TK-HS-R@INT": {
+   "category": 3,
+   "group": 1540,
+   "name": "HGSS Trainer Kit: Gyarados & Raichu",
+   "ratio": 1,
+   "agree": 10,
+   "pokemon": 10
+  },
+  "TK-XY-LATIA@IT": {
+   "category": 3,
+   "group": 1536,
+   "name": "XY Trainer Kit: Latias & Latios",
+   "ratio": 1,
+   "agree": 16,
+   "pokemon": 16
+  },
+  "XY1@PT": {
+   "category": 3,
+   "group": 1387,
+   "name": "XY Base Set",
+   "ratio": 0.99,
+   "agree": 119,
+   "pokemon": 120
+  },
+  "XY7@PT": {
+   "category": 3,
+   "group": 1576,
+   "name": "XY - Ancient Origins",
+   "ratio": 1,
+   "agree": 85,
+   "pokemon": 85
+  },
+  "XY8@PT": {
+   "category": 3,
+   "group": 1661,
+   "name": "XY - BREAKthrough",
+   "ratio": 1,
+   "agree": 145,
+   "pokemon": 145
+  }
+ }
+}
