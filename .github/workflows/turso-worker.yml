@@ -217,6 +217,13 @@ jobs:
         env:
           OFFICIAL_PHOTOS_MINUTES: '20'
         run: node --experimental-strip-types scripts/official-photos.mjs
+      - name: "B · Foto dai siti ufficiali asiatici"
+        if: steps.prepare.outputs.mode == 'work' && steps.prepare.outputs.group == 'B'
+        continue-on-error: true
+        timeout-minutes: 30
+        env:
+          ASIA_PHOTOS_MINUTES: '25'
+        run: node --experimental-strip-types scripts/asia-photos.mjs
       - name: "B · Promo giapponesi vecchie"
         if: steps.prepare.outputs.mode == 'work' && steps.prepare.outputs.group == 'B'
         continue-on-error: true
