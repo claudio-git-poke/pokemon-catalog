@@ -13,12 +13,13 @@ export const FREE_LIMITS=Object.freeze({rows_written:10_000_000,rows_read:500_00
 //   12,076 queue and report rows) plus a small run cost 333,781 rows written
 //   against 528,495 estimated; net of the cards, about 17-20 per printing
 //   (factor 25).
-// - 1 Dec 2026, guards v4: 39,200 changes (mostly new search entries from the
-//   twins) cost 196,513 rows written, about 5 per row; 44,192 mixed changes
-//   cost 146,818 (3.3 per row). Search entries: factor 12 (was 25).
+// - 1-2 Dec 2026, guards v4: mixed batches cost 3-5 rows written per change,
+//   but 16,300 new search entries from the twins cost 346,411 (about 21 per
+//   entry: tag index, full-text index and expression indexes). Search
+//   entries keep factor 25.
 // The guard rereads the official counter before every run and stops at the
 // configured ratio, so an underestimate cannot exhaust the free quota.
-export const WRITE_FACTORS=Object.freeze({catalog_search_entries:12,cards:13,catalog_printing_inventory:10,default:8})
+export const WRITE_FACTORS=Object.freeze({catalog_search_entries:25,cards:13,catalog_printing_inventory:10,default:8})
 export const estimateWrites=(table,rows=1)=>rows*(WRITE_FACTORS[table]??WRITE_FACTORS.default)
 
 export async function readTursoUsage({token,organization,fetchImpl=fetch}){
