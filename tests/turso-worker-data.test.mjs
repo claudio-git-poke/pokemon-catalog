@@ -21,3 +21,18 @@ test('three-way publication preserves concurrent manual changes, explicit empty 
  assert.deepEqual(mergeWorkerChange(before,null,before),{operation:'delete'})
  assert.deepEqual(mergeWorkerChange({id:1,status:'pending'},{id:1,status:'done'},{id:1,status:'pending'}),{operation:'write',row:{id:1,status:'done'}})
 })
+
+test('the same instant in two formats does not block a delete or an update',async()=>{
+ const {sameValue}=await import('../scripts/turso-worker-data.mjs')
+ assert.equal(sameValue('2026-12-02T06:12:08.461Z','2026-12-02T06:12:08.461+00:00'),true)
+ assert.equal(sameValue('2026-12-02 06:12:08.461+00','2026-12-02T06:12:08.461Z'),true)
+ assert.equal(sameValue('2026-12-02T06:12:08Z','2026-12-02T06:12:09Z'),false)
+ assert.equal(sameValue(undefined,null),true);assert.equal(sameValue('SM-P 001','SM-P 001'),true);assert.equal(sameValue('1','2'),false)
+ const before={id:1,nome:'Pikachu',updated_at:'2026-12-02T06:12:08.461+00:00',manual_overrides:{}}
+ const current={id:1,nome:'Pikachu',updated_at:'2026-12-02T06:12:08.461Z',manual_overrides:{},extra:null}
+ assert.deepEqual(mergeWorkerChange(before,null,current),{operation:'delete'})
+ assert.deepEqual(mergeWorkerChange(before,null,{...current,nome:'Raichu'}),{operation:'keep'},'changed meanwhile: kept')
+ assert.deepEqual(mergeWorkerChange(before,null,{...current,manual_overrides:{nome:'x'}}),{operation:'keep'},'manual edits: kept')
+ const updated=mergeWorkerChange(before,{...before,image_url:'new.png',updated_at:'2026-12-02T09:00:00+00:00'},current)
+ assert.equal(updated.operation,'write');assert.equal(updated.row.image_url,'new.png');assert.equal(updated.row.updated_at,'2026-12-02T09:00:00+00:00')
+})
