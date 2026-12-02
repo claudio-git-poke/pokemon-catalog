@@ -2,8 +2,11 @@
 // number) documented in another language. Rarity, Pokémon type, HP, stage,
 // illustrator, regulation mark, category (ex, V, GX...) and card type do not
 // change with the language, so a card without any of them borrows them from
-// its twins. Finish, stamps, sizes and variants are never copied. A photo is
-// borrowed only from a twin in the same language.
+// its twins. Finish, stamps, sizes and variants are never copied. An exact
+// photo is borrowed only from a twin in the same language; a card still
+// without one gets the photo of its twin in another language as a labelled
+// reference (status 'placeholder', source 'reference:<language>'), never
+// counted as an exact photo and replaced as soon as an exact one is found.
 // Western and Asian editions are kept apart: their numbering differs.
 import {readFileSync} from 'node:fs'
 import {sheetLookup,looseKey} from '../src/lib/set-sheet-lookup.mjs'
@@ -12,6 +15,9 @@ const SPECIES=JSON.parse(readFileSync(new URL('../data/species-names.json',impor
 export const FAMILIES=['rarity','type','hp','stage','illustrator','regulation','category','card-type']
 const ASIA=new Set(['JP','KOR','CHN-T','CHN','TH','ID'])
 const WESTERN_FIRST=['INT','EN']
+// Reference photos: English editions first, then Japanese for Asian printings.
+const REFERENCE_ORDER=['EN','INT','JP','CHN-T','KOR','FR','DE','IT','ES','PT','ES-LA','CHN','TH','ID']
+const rank=lang=>{const i=REFERENCE_ORDER.indexOf(lang);return i<0?99:i}
 export const fold=s=>String(s||'').normalize('NFKC').toLowerCase().normalize('NFD').replace(/[̀-ͯ]/g,'').normalize('NFC')
 
 // Pokémon species named in a card name, in any language of the PokeAPI table.
@@ -68,7 +74,7 @@ export function planTwinTraits({cards,tags,sheets}){
  const keyOf=printingKeys(sheets),byKey=new Map(),keys=new Map()
  const core=id=>(tags.get(id)||[]).filter(t=>FAMILIES.includes(familyOf(t)))
  for(const c of cards){const k=keyOf(c);keys.set(c.id,k);if(!k)continue;if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(c)}
- const entries=[],photos=[],stats={without_traits:0,with_twin:0,rejected_names:0,photos:0}
+ const entries=[],photos=[],references=[],stats={without_traits:0,with_twin:0,rejected_names:0,photos:0,references:0}
  for(const card of cards){
   const k=keys.get(card.id);if(!k)continue
   const promo=isPromo(k),group=byKey.get(k)
@@ -89,12 +95,17 @@ export function planTwinTraits({cards,tags,sheets}){
     if(copied.length){stats.with_twin++;entries.push({card,tags:[...new Set(copied)].sort(),from:best.map(r=>r.id)})}
    }
   }
-  if(card.image_status!=='found'){
-   const donor=group.filter(r=>r.id!==card.id&&r.lingua===card.lingua&&r.image_status==='found'&&r.image_url&&speciesOf(r.nome).size&&sameCard(card.nome,r.nome,{promo:true})).sort((a,b)=>a.id-b.id)[0]
+  if(!['found','manual'].includes(card.image_status)){
+   const donors=group.filter(r=>r.id!==card.id&&r.image_status==='found'&&r.image_url&&speciesOf(r.nome).size&&sameCard(card.nome,r.nome,{promo:true}))
+   const donor=donors.filter(r=>r.lingua===card.lingua).sort((a,b)=>a.id-b.id)[0]
    if(donor){photos.push({card,donor});stats.photos++}
+   else if(donors.length){
+    const ref=[...donors].sort((a,b)=>rank(a.lingua)-rank(b.lingua)||a.id-b.id)[0]
+    if(!(card.image_url===ref.image_url&&card.image_source==='reference:'+ref.lingua)){references.push({card,donor:ref});stats.references++}
+   }
   }
  }
- return {entries,photos,stats}
+ return {entries,photos,references,stats}
 }
 export function twinEntry({card,tags,from}){
  return {entry_key:`twin:${card.id}`,card_id:card.id,name:card.nome||'',set_code:card.sigla,language:card.lingua,collector_number:cardNumber(card)||null,

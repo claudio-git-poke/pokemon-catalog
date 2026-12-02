@@ -1,5 +1,6 @@
 'use client'
 
+import {referenceLanguage} from '@/lib/reference-photo.mjs'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase, Card } from '@/lib/supabase'
@@ -260,8 +261,11 @@ export default function CardDetailPage() {
         <p className="text-sm mb-3">Le modifiche che salvi qui hanno priorità sugli aggiornamenti automatici, anche quando lasci un campo vuoto.</p>
         {!!Object.keys(card.manual_overrides || {}).length && <p className="text-sm mb-3">Questa carta contiene correzioni manuali protette dagli aggiornamenti delle fonti.</p>}
         {imageUrl ? (
+          <>
           <img src={imageUrl} alt={card.nome} className="max-w-[300px] border rounded-lg shadow"
             onError={(e) => { addLog('Errore caricamento immagine'); e.currentTarget.style.display = 'none' }} />
+          {referenceLanguage({image_status:status,image_url:imageUrl,image_source:card.image_source}) && <p className="reference-note"><strong>Foto di riferimento</strong>: è la stessa stampa nell’edizione {referenceLanguage({image_status:status,image_url:imageUrl,image_source:card.image_source})}, non la foto esatta di questa carta. Verrà sostituita quando si trova quella nella lingua giusta.</p>}
+          </>
         ) : (
           <div className="w-[200px] h-[280px] bg-gray-100 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-gray-400 text-sm text-center p-4 whitespace-pre-line">
             {status === 'placeholder' ? 'PLACEHOLDER\n(da sostituire)' : 'Nessuna foto'}
