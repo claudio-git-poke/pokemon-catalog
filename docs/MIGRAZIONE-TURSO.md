@@ -378,3 +378,13 @@ I vecchi indirizzi rimandano alla pagina più vicina (`next.config.mjs`). Le fun
 ## Fine del riempimento (3 dicembre)
 
 Il riempimento veloce (turni fino a 700.000 scritture stimate, nuovo lavoro ogni 20 minuti) è stato chiuso alle 19:00 UTC del 3 dicembre invece che il 5: le quattro fonti di foto non trovavano più niente di nuovo. Da lì valgono le regole normali: nuovo lavoro una volta al giorno (`WORK_INTERVAL_MINUTES`), quota di scritture distribuita sul mese, soglia di arresto all'80%. Lo stesso giorno `source_updated_at` dell'inventario è diventato rumore (`NOISE_FIELDS`): prima ogni giro B riscriveva circa 18.500 righe uguali.
+
+## TCGplayer: abbinamento verificato e McDonald's (3 dicembre)
+
+- **Giapponesi vintage** (e-Card, VS, web, PCG, ADV, Neo, set base): i nomi presi da TCGdex sono traduzioni automatiche illeggibili, quindi l'abbinamento per specie falliva. `matchVerified` usa i dati della carta salvati nella voce di ricerca (`source_payload` di TCGdex):
+  - nei set numerati servono stesso numero e stesso totale stampato ("084/128"), con PS e tipo non in conflitto; se esistono varianti, vince la stampa normale;
+  - nei set senza numeri (Neo, set base) servono PS, tipo, stadio e rarità insieme, unici sia da noi sia su TCGplayer.
+
+  Sui dati reali gli abbinamenti sono 862, controllati a campione senza errori. Aggiunto ADV1@JP (gruppo "ADV Expansion Pack").
+- **McDonald's inglesi:** il nostro set `MCDONALDS COLLECTION@EN` raccoglie tutti gli anni. La voce `groups` elenca tutti i gruppi McDonald's di TCGplayer, e `matchDenominator` abbina nome e numero stampato "n/totale". La versione olografica usa la stessa immagine della normale, come su TCGplayer. Sui dati reali sono 82 su 82.
+- **Non coperte:** le McDonald's francesi (2018 europeo e 2019 da 40 carte) non sono su TCGplayer. Pokécardex le ha, ma il suo `robots.txt` vieta la raccolta automatica agli agenti AI, quindi non viene usato. Bulbagarden Archives risponde con una verifica Cloudflare e ha soprattutto scansioni inglesi.

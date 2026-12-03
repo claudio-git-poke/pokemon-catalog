@@ -65,3 +65,49 @@ test('old promo lists with running numbers match by name, or by name within 8 nu
  const {matches}=matchByName(cards,products)
  assert.deepEqual(matches.map(m=>[m.card.id,m.product.productId,m.how]),[[1,1,'name'],[2,2,'name-near']],'two Pikachu within 8 numbers of card 3: ambiguous, skipped')
 })
+
+test('unreadable vintage names match on number and set size, checked against HP and type',async()=>{
+ const {matchVerified,cardFacts}=await import('../scripts/tcgplayer-photos.mjs')
+ const pk=(id,name,number,hp,type)=>product(id,name,number,[{name:'HP',value:String(hp)},{name:'CardType',value:type}])
+ const products=[pk(1,'Alakazam - 084/128','084/128',100,'Psychic'),pk(2,'Venusaur - 097/128','097/128',100,'Grass'),pk(3,'Venusaur - 097/128 (No Rarity Symbol)','097/128',100,'Grass'),pk(4,'Gengar - 085/128','085/128',90,'Psychic'),product(5,'Bill','060/128',[{name:'CardType',value:'Trainer'}]),pk(6,'Abra','018/130',40,'Psychic')]
+ const facts=new Map([[1,cardFacts({hp:100,types:['Psychic'],set:{cardCount:{official:128}}})],[2,cardFacts(JSON.stringify({hp:100,types:['Grass'],set:{cardCount:{official:128}}}))],[3,cardFacts({hp:80,types:['Psychic'],set:{cardCount:{official:128}}})],[4,cardFacts({trainerType:'Item',set:{cardCount:{official:128}}})],[5,cardFacts({hp:40,types:['Psychic'],set:{cardCount:{official:128}}})]])
+ const cards=[{id:1,numero:84,nome:'アラカザム'},{id:2,numero:97,nome:'金星'},{id:3,numero:85,nome:'ジェンガー'},{id:4,numero:60,nome:'ビルのメンテナンス'},{id:5,numero:18,nome:'アブラ'},{id:6,numero:84,nome:'no facts'}]
+ const {matches}=matchVerified(cards,products,facts)
+ assert.deepEqual(matches.map(m=>[m.card.id,m.product.productId,m.how]),[[1,1,'verified-number'],[2,2,'verified-number'],[4,5,'verified-number']],'plain printing wins; HP 80 vs 90 and a different set size are rejected')
+ assert.equal(cardFacts('not json'),null)
+})
+
+test('unnumbered vintage sets match when HP, type, stage and rarity are unique on both sides',async()=>{
+ const {matchVerified,cardFacts}=await import('../scripts/tcgplayer-photos.mjs')
+ const pk=(id,name,hp,type,stage,rarity)=>({productId:id,name,extendedData:[{name:'HP',value:String(hp)},{name:'CardType',value:type},{name:'Stage',value:stage},{name:'Rarity',value:rarity}]})
+ const products=[pk(1,'Cyndaquil',50,'Fire','Basic','Common'),pk(2,'Typhlosion',100,'Fire','Stage 2','Holo Rare'),pk(3,'Sentret',40,'Colorless','Basic','Common'),pk(4,'Pidgey',40,'Colorless','Basic','Common'),pk(5,'Magby',30,'Fire','Baby','Rare')]
+ const f=(hp,type,stage,rarity)=>cardFacts({hp,types:[type],stage,rarity})
+ const facts=new Map([[1,f(50,'Fire','Basic','Common')],[2,f(100,'Fire','Stage2','Rare Holo')],[3,f(40,'Colorless','Basic','Common')],[4,f(30,'Fire','Baby','Rare')],[5,f(30,'Fire','Baby','Rare')],[6,cardFacts({trainerType:'Item'})]])
+ const cards=[1,2,3,4,5,6].map(id=>({id,numero:id,nome:'?'}))
+ const {matches}=matchVerified(cards,products,facts)
+ assert.deepEqual(matches.map(m=>[m.card.id,m.product.productId,m.how]),[[1,1,'verified-stats'],[2,2,'verified-stats']],'two products with the same stats, or two of our cards, are skipped')
+})
+
+test("McDonald's of every year match on name and printed number across the year groups",async()=>{
+ const {matchDenominator}=await import('../scripts/tcgplayer-photos.mjs')
+ const products=[product(1,'Bulbasaur - 1/25','001/025'),product(2,'Sprigatito','001/015'),product(3,'Ledyba - 1/15','001/015'),product(4,'Caterpie - 1/12','001/012'),product(5,'Pikachu - 4/12','004/012'),product(6,'Pikachu','007/015')]
+ const cards=[{id:1,numero:1,nome:'Holofoil Bulbasaur (1/25 McDonald’s McDonalds Collection)'},{id:2,numero:1,nome:'Bulbasaur (1/25 McDonald’s McDonalds Collection)'},{id:3,numero:1,nome:'Ledyba (1/15 McDonald’s McDonalds Collection)'},{id:4,numero:1,nome:'Caterpie (1/12 McDonald’s McDonalds Collection)'},{id:5,numero:7,nome:'Pikachu (7/12 McDonald’s McDonalds Collection)'},{id:6,numero:2,nome:'Sprigatito (1/15 McDonald’s McDonalds Collection)'}]
+ const {matches}=matchDenominator(cards,products)
+ assert.deepEqual(matches.map(m=>[m.card.id,m.product.productId]),[[1,1],[2,1],[3,3],[4,4]],'holo shares the product; another year or another number never matches')
+})
+
+test('the photo step reads card facts from the search entries and fetches every group of a set',async()=>{
+ const tables={cards:[
+  {id:1,sigla:'E1@JP',lingua:'JP',numero:84,nome:'アラカザム',image_status:'placeholder',image_url:null,image_source:null,manual_overrides:{}},
+  {id:2,sigla:'MCD@EN',lingua:'EN',numero:1,nome:'Ledyba (1/15 McDonald’s McDonalds Collection)',image_status:'placeholder',image_url:null,image_source:null,manual_overrides:{}}],
+  catalog_search_entries:[{card_id:1,source_payload:{hp:100,types:['Psychic'],set:{cardCount:{official:128}}}}]}
+ const db={from(table){const rows=tables[table];const q={f:[],select(){return q},in(k,v){q.f.push(r=>v.includes(r[k]));return q},gt(k,v){q.f.push(r=>r[k]>v);return q},order(){return q},limit(n){return Promise.resolve({data:rows.filter(r=>q.f.every(f=>f(r))).slice(0,n),error:null})},
+  update(patch){const u={f:[],eq(k,v){u.f.push(r=>r[k]===v);return u},in(k,v){u.f.push(r=>v.includes(r[k]));const hit=rows.filter(r=>u.f.every(f=>f(r)));for(const r of hit)Object.assign(r,patch);return Promise.resolve({data:hit,error:null})}};return u}};return q}}
+ const pk=(id,name,number,hp,type)=>product(id,name,number,[{name:'HP',value:String(hp)},{name:'CardType',value:type}])
+ const lists={'https://tcgcsv.com/tcgplayer/85/10/products':[pk(101,'Alakazam - 084/128','084/128',100,'Psychic')],'https://tcgcsv.com/tcgplayer/3/30/products':[product(301,'Sprigatito','001/015')],'https://tcgcsv.com/tcgplayer/3/31/products':[product(311,'Ledyba - 1/15','001/015')]}
+ const mapping={'E1@JP':{category:85,group:10,ratio:0.9},'MCD@EN':{category:3,groups:[30,31],mode:'denominator'}}
+ const stats=await runTcgplayerPhotos({db,mapping,fetchJson:async u=>lists[u],exists:async()=>true,log:()=>{}})
+ assert.equal(stats.exact,2)
+ assert.equal(tables.cards[0].image_url,imageOf({productId:101}))
+ assert.equal(tables.cards[1].image_url,imageOf({productId:311}))
+})

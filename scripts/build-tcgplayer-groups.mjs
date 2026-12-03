@@ -63,6 +63,16 @@ if(import.meta.url===`file://${process.argv[1]}`){
   const g=groups[85].find(x=>x.name===name)
   if(g)sets[sigla]={category:85,group:g.groupId,name:g.name,mode:'name'}
  }
+ // Sets whose machine-translated names cannot agree on species: the group is
+ // known, the photo step checks every card by number, set size, HP and type.
+ for(const [sigla,name] of [['ADV1@JP','ADV Expansion Pack']]){
+  const g=groups[85].find(x=>x.name===name)
+  if(g&&!sets[sigla])sets[sigla]={category:85,group:g.groupId,name:g.name}
+ }
+ // McDonald's of every year in one set of ours: all McDonald's groups, matched
+ // by name and printed "n/total" (matchDenominator).
+ const mcd=groups[3].filter(g=>/^McDonald's (Promos \d{4}|25th Anniversary Promos)$/.test(g.name)).map(g=>g.groupId).sort((a,b)=>a-b)
+ if(mcd.length)sets['MCDONALDS COLLECTION@EN']={category:3,groups:mcd,name:"McDonald's Promos (tutti gli anni)",mode:'denominator'}
  writeFileSync(new URL('../data/tcgplayer-groups.json',import.meta.url),JSON.stringify({generated_at:new Date().toISOString(),source:'tcgcsv.com (TCGplayer)',sets},null,1)+'\n')
  console.log(Object.keys(sets).length+' set abbinati su '+targets.length)
 }
