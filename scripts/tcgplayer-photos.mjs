@@ -11,6 +11,13 @@
 // - the Pokémon appears once in the set and once in the group (unnumbered
 //   vintage sets), or
 // - a non-Pokémon card with the same number, only in groups that agree >= 90%.
+// Cards whose names cannot be read (machine-translated vintage Japanese names
+// from TCGdex) are matched with the facts of their source record instead
+// (matchVerified): the printed number and set size, checked against HP and
+// type; in unnumbered vintage sets, HP + type + stage + rarity unique on both
+// sides. McDonald's cards of every year sit in one set of ours: they match the
+// product with the same name and the same printed number "n/total" across that
+// year's groups (mode 'denominator', several groups).
 // Photos of the same language (JP group for JP cards, English group for EN/INT
 // cards) are exact; for other languages they are labelled reference photos
 // (status 'placeholder', source 'reference:EN' / 'reference:JP'). An image is
@@ -34,6 +41,65 @@ export const imageOf=product=>product.productId?`https://tcgplayer-cdn.tcgplayer
 const normal=value=>String(value||'').toLowerCase().normalize('NFKD').replace(/[̀-ͯ]/g,'').replace(/[^a-z0-9぀-ヿ一-鿿]+/g,'')
 const overlap=(a,b)=>[...a].some(x=>b.has(x))
 const only=(map,key)=>map.get(key)?.length===1?map.get(key)[0]:null
+
+const extended=(product,name)=>(product.extendedData||[]).find(e=>e.name===name)?.value
+const stageKey=value=>String(value||'').toLowerCase().replace(/[^a-z0-9]/g,'')
+const rarityKey=value=>{const r=String(value||'').toLowerCase().trim();return /holo|rare/.test(r)?'rare':r}
+// Facts printed on the card, from its source record (TCGdex payload).
+export function cardFacts(payload){
+ let p=payload;if(typeof p==='string'){try{p=JSON.parse(p)}catch{p=null}}
+ if(!p||typeof p!=='object')return null
+ return {official:Number(p.set?.cardCount?.official)||null,hp:Number(p.hp)||null,type:String(p.types?.[0]||'').toLowerCase()||null,stage:stageKey(p.stage),rarity:rarityKey(p.rarity),trainer:!!(p.trainerType||p.energyType)}
+}
+export function productFacts(product){
+ const m=String(extended(product,'Number')||'').match(/^[A-Za-z]*0*(\d+)\s*\/\s*[A-Za-z]*0*(\d+)$/)
+ return {n:m?Number(m[1]):null,total:m?Number(m[2]):null,hp:Number(extended(product,'HP'))||null,type:String(extended(product,'CardType')||'').split(/[;,]/)[0].trim().toLowerCase()||null,stage:stageKey(extended(product,'Stage')),rarity:rarityKey(extended(product,'Rarity')),plain:!/\([^)]*\)\s*$/.test(String(product.name||''))}
+}
+const consistent=(f,pf)=>!(f.hp&&pf.hp&&f.hp!==pf.hp)&&!(f.type&&pf.type&&f.type!==pf.type)&&!(f.trainer&&pf.hp)&&!(f.hp&&['trainer','energy'].includes(pf.type))
+// facts: Map card id -> cardFacts. Numbered groups: same number and same set
+// size, one product (the plain printing when there are variants), HP and type
+// not in conflict. Unnumbered groups: HP, type, stage and rarity together, one
+// card on our side and one product on theirs.
+export function matchVerified(cards,products,facts){
+ const items=products.filter(isCard).map(p=>({p,f:productFacts(p)}))
+ const matches=[]
+ if(items.some(it=>it.f.n)){
+  for(const c of cards){
+   const f=facts.get(c.id);if(!f?.official)continue
+   let hit=items.filter(it=>it.f.n===Number(c.numero)&&it.f.total===f.official)
+   if(hit.length>1)hit=hit.filter(it=>it.f.plain)
+   if(hit.length===1&&consistent(f,hit[0].f))matches.push({card:c,product:hit[0].p,how:'verified-number'})
+  }
+  return {matches}
+ }
+ const key=f=>f?.hp&&f.type&&!f.trainer?[f.hp,f.type,f.stage,f.rarity].join('|'):null
+ const theirs=new Map(),ours=new Map()
+ for(const it of items){const k=key(it.f);if(k)theirs.set(k,[...(theirs.get(k)||[]),it])}
+ for(const c of cards){const k=key(facts.get(c.id));if(k)ours.set(k,(ours.get(k)||0)+1)}
+ for(const c of cards){const k=key(facts.get(c.id));if(k&&ours.get(k)===1&&theirs.get(k)?.length===1)matches.push({card:c,product:theirs.get(k)[0].p,how:'verified-stats'})}
+ return {matches}
+}
+// McDonald's: "Bulbasaur (1/25 McDonald's …)" or "Holofoil Bulbasaur (…)"; the
+// holo and normal printings share TCGplayer's product and image.
+export function matchDenominator(cards,products){
+ const items=products.filter(isCard).map(p=>({p,f:productFacts(p),name:normal(productName(p))}))
+ const matches=[]
+ for(const c of cards){
+  const m=String(c.nome||'').match(/^(?:Holofoil\s+)?(.+?)\s*\((\d+)\/(\d+)\b/)
+  if(!m||Number(m[2])!==Number(c.numero))continue
+  const hit=items.filter(it=>it.f.n===Number(m[2])&&it.f.total===Number(m[3])&&it.name===normal(m[1]))
+  if(hit.length===1)matches.push({card:c,product:hit[0].p,how:'denominator'})
+ }
+ return {matches}
+}
+async function loadFacts(db,ids){
+ const facts=new Map()
+ for(let i=0;i<ids.length;i+=200){
+  const rows=await loadAll(()=>db.from('catalog_search_entries').select('card_id,source_payload').in('card_id',ids.slice(i,i+200)),{key:'card_id'})
+  for(const r of rows){const f=cardFacts(r.source_payload);if(f&&!facts.has(r.card_id))facts.set(r.card_id,f)}
+ }
+ return facts
+}
 
 // Promo sets with running numbers (old SM-P/XY-P lists): the same name, unique
 // in both lists or, among cards with that name, the only one within 8 numbers.
@@ -109,8 +175,16 @@ export async function runTcgplayerPhotos({db,mapping,fetchJson=politeJson(),exis
   const waiting=ours.filter(c=>!['found','manual'].includes(c.image_status)&&!MANUAL.some(k=>Object.hasOwn(c.manual_overrides||{},k))&&(!c.image_url||String(c.image_source||'').startsWith('reference:')))
   if(!waiting.length)continue
   stats.sets++
-  const products=await fetchJson(`https://tcgcsv.com/tcgplayer/${entry.category}/${entry.group}/products`)
-  const {matches}=entry.mode==='name'?matchByName(ours.filter(c=>!c.source_uid),products):matchGroup(ours,products,{loose:entry.ratio>=0.9})
+  const products=[]
+  for(const group of entry.groups||[entry.group])products.push(...await fetchJson(`https://tcgcsv.com/tcgplayer/${entry.category}/${group}/products`))
+  const {matches}=entry.mode==='name'?matchByName(ours.filter(c=>!c.source_uid),products):entry.mode==='denominator'?matchDenominator(ours,products):matchGroup(ours,products,{loose:entry.ratio>=0.9})
+  if(!entry.mode){
+   const matched=new Set(matches.map(m=>m.card.id))
+   if(waiting.some(c=>!matched.has(c.id))){
+    const facts=await loadFacts(db,ours.map(c=>c.id))
+    for(const m of matchVerified(ours,products,facts).matches)if(!matched.has(m.card.id))matches.push(m)
+   }
+  }
   const wanted=new Set(waiting.map(c=>c.id))
   for(const {card,product} of matches){
    if(!wanted.has(card.id))continue

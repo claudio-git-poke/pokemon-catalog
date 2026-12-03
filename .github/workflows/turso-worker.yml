@@ -7,8 +7,8 @@ on:
   # A start every 3 hours (04:41, 07:41, ... in Rome). Normally new work at
   # most once every 23 hours, alternating group A (imports and sources) and
   # group B (repairs and audits); the other starts only finish a pending
-  # publication or skip. Until 5 December (catalogue filling) new work may
-  # start every time. GitHub sometimes drops a scheduled start (27 November):
+  # publication or skip. From 1 to 3 December (catalogue filling) new work
+  # could start every 20 minutes. GitHub sometimes drops a scheduled start (27 November):
   # the next one covers it.
   schedule:
     - cron: '41 */3 * * *'

@@ -1813,6 +1813,31 @@
    "group": 23908,
    "name": "XY-P: XY Promos",
    "mode": "name"
+  },
+  "ADV1@JP": {
+   "category": 85,
+   "group": 24129,
+   "name": "ADV Expansion Pack"
+  },
+  "MCDONALDS COLLECTION@EN": {
+   "category": 3,
+   "groups": [
+    1401,
+    1427,
+    1692,
+    1694,
+    2148,
+    2364,
+    2555,
+    2782,
+    3087,
+    3150,
+    23306,
+    24163,
+    24938
+   ],
+   "name": "McDonald's Promos (tutti gli anni)",
+   "mode": "denominator"
   }
  }
 }
