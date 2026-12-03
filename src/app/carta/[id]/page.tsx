@@ -1,6 +1,7 @@
 'use client'
 
 import {referenceLanguage} from '@/lib/reference-photo.mjs'
+import {PLACEHOLDER_IMAGE} from '@/lib/card-placeholder.mjs'
 import { useEffect, useState } from 'react'
 import { useParams } from 'next/navigation'
 import { supabase, Card } from '@/lib/supabase'
@@ -17,10 +18,12 @@ export default function CardDetailPage() {
 
   const [card, setCard] = useState<Card | null>(null)
   const [loading, setLoading] = useState(true)
+  const [imageBroken, setImageBroken] = useState(false)
   const [error, setError] = useState<string | null>(null)
   const [saving, setSaving] = useState(false)
   const [searching, setSearching] = useState(false)
   const [imageUrl, setImageUrl] = useState('')
+  useEffect(() => { setImageBroken(false) }, [imageUrl])
   const [status, setStatus] = useState('missing')
   const [notes, setNotes] = useState('')
   const [dirtyFields, setDirtyFields] = useState<string[]>([])
@@ -260,16 +263,17 @@ export default function CardDetailPage() {
         <h2 className="font-semibold mb-3">Anteprima foto</h2>
         <p className="text-sm mb-3">Le modifiche che salvi qui hanno priorità sugli aggiornamenti automatici, anche quando lasci un campo vuoto.</p>
         {!!Object.keys(card.manual_overrides || {}).length && <p className="text-sm mb-3">Questa carta contiene correzioni manuali protette dagli aggiornamenti delle fonti.</p>}
-        {imageUrl ? (
+        {imageUrl && !imageBroken ? (
           <>
           <img src={imageUrl} alt={card.nome} className="max-w-[300px] border rounded-lg shadow"
-            onError={(e) => { addLog('Errore caricamento immagine'); e.currentTarget.style.display = 'none' }} />
+            onError={() => { addLog('Errore caricamento immagine'); setImageBroken(true) }} />
           {referenceLanguage({image_status:status,image_url:imageUrl,image_source:card.image_source}) && <p className="reference-note"><strong>Foto di riferimento</strong>: è la stessa stampa nell’edizione {referenceLanguage({image_status:status,image_url:imageUrl,image_source:card.image_source})}, non la foto esatta di questa carta. Verrà sostituita quando si trova quella nella lingua giusta.</p>}
           </>
         ) : (
-          <div className="w-[200px] h-[280px] bg-gray-100 border-2 border-dashed border-gray-300 rounded-lg flex items-center justify-center text-gray-400 text-sm text-center p-4 whitespace-pre-line">
-            {status === 'placeholder' ? 'PLACEHOLDER\n(da sostituire)' : 'Nessuna foto'}
-          </div>
+          <>
+          <img src={PLACEHOLDER_IMAGE} alt="Segnaposto: dorso generico delle carte Pokémon" className="max-w-[220px] border rounded-lg shadow placeholder-photo" />
+          <p className="reference-note"><strong>Immagine segnaposto</strong>: è il dorso generico delle carte, non questa carta. {imageBroken ? 'La foto salvata non si carica: va' : 'Va'} sostituita con l’immagine effettiva.</p>
+          </>
         )}
       </div>
 
