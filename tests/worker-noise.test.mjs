@@ -10,6 +10,8 @@ test('timestamps, reordered tags and derived search text are noise',()=>{
  assert.equal(isNoise('cards',{id:1,traits_checked_at:'a'},{id:1,traits_checked_at:'b'}),false,'scheduling is published')
  assert.equal(isNoise('cards',{id:1,traits_checked_at:'a'},{id:1,traits_checked_at:'b'},CARD_BOOKKEEPING),true)
  assert.equal(isNoise('t',null,{id:1}),false)
+ assert.equal(isNoise('catalog_printing_inventory',{record_key:'k',name:'A',source_updated_at:'2026-12-03T14:00:00Z'},{record_key:'k',name:'A',source_updated_at:'2026-12-03T17:00:00Z'}),true,'inventory rebuilt from an untouched entry')
+ assert.equal(isNoise('catalog_printing_inventory',{record_key:'k',name:'A',source_updated_at:'a'},{record_key:'k',name:'B',source_updated_at:'b'}),false)
 })
 
 test('queues are published only for entries that really changed',async()=>{

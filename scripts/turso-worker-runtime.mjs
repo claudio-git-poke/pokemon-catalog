@@ -49,7 +49,10 @@ export async function prepareWorkerDatabase({client,snapshot,executeSql,authenti
 // these is not published (1 December: 719,038 such changes, ~8M writes).
 // Tags are compared as a set; search text, vector and source payload are
 // derived from the other fields of a search entry.
-export const NOISE_FIELDS={'*':['updated_at'],catalog_search_entries:['updated_at','search_text','search_vector','source_payload'],catalog_export_pending:['updated_at','next_attempt_at']}
+// catalog_printing_inventory.source_updated_at copies the entry's updated_at: an
+// entry touched without real changes would otherwise rewrite ~18,500 inventory
+// rows on every group B run (about 1M real writes a day).
+export const NOISE_FIELDS={'*':['updated_at'],catalog_search_entries:['updated_at','search_text','search_vector','source_payload'],catalog_export_pending:['updated_at','next_attempt_at'],catalog_printing_inventory:['updated_at','source_updated_at']}
 // Card fields that only schedule the next check: published, but they do not
 // make the card's entries dirty for the inventory or the export.
 export const CARD_BOOKKEEPING=['updated_at','traits_checked_at','traits_next_attempt_at','traits_last_error','image_attempts','image_next_attempt_at','image_last_error']
