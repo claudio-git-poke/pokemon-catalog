@@ -374,3 +374,7 @@ Per semplificare la consultazione sono state tolte quattro pagine:
 - `/automazione` e `/copertura`: pagine tecniche di controllo, ricaricate ogni 2–15 secondi; il lavoro si segue dai log di GitHub Actions e dai workflow di sola lettura.
 
 I vecchi indirizzi rimandano alla pagina più vicina (`next.config.mjs`). Le funzioni pubbliche `catalog_variant_coverage`, `catalog_coverage_report`, `catalog_coverage_audit_report` e `catalog_cross_source_report`, usate solo da quelle pagine, non sono più esposte dall'API del sito. Il menu ora è: Catalogo, Senza foto, Identifica, Completezza, Simboli, Confezioni.
+
+## Fine del riempimento (3 dicembre)
+
+Il riempimento veloce (turni fino a 700.000 scritture stimate, nuovo lavoro ogni 20 minuti) è stato chiuso alle 19:00 UTC del 3 dicembre invece che il 5: le quattro fonti di foto non trovavano più niente di nuovo. Da lì valgono le regole normali: nuovo lavoro una volta al giorno (`WORK_INTERVAL_MINUTES`), quota di scritture distribuita sul mese, soglia di arresto all'80%. Lo stesso giorno `source_updated_at` dell'inventario è diventato rumore (`NOISE_FIELDS`): prima ogni giro B riscriveva circa 18.500 righe uguali.
