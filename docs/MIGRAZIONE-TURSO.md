@@ -398,3 +398,11 @@ Il 2 dicembre è stato deciso che le carte in cinese semplificato (`CHN`) non mo
 - **TCGplayer:** non crea quei riferimenti dai gruppi giapponesi.
 
 Le foto di riferimento dal cinese tradizionale restano.
+
+## Doppioni tra fonti con sigle diverse (4 dicembre, non ancora applicato)
+
+L'unione del 26 novembre cercava le copie con la stessa sigla. Restano le copie di Limitless, PkmnCards, Pokumon e dei siti ufficiali asiatici che le fonti scrivono con sigle diverse (per esempio `AOR@IT` e `XY7@IT`, `UF@EN` ed `EX10@INT`) o con nomi in un'altra scrittura.
+
+- **Elenco verificato.** `data/doppioni-verificati.csv.gz`: 87.084 copie in 85.643 gruppi, generato da `scripts/build-verified-duplicates.py` (regole nel commento del file). Stessa lingua, stessa espansione tramite `espansioni.json` di ricercaDB, stesso numero e Pokémon, una carta per fonte, niente segni di variante, stessa forma del nome. Le 315 corrispondenze fra sigle diverse sono state controllate una per una, più un campione di 44 gruppi con le foto affiancate. Esclusi: 517 gruppi con forma del nome diversa (ex, Mega, V…), 328 con due carte della stessa fonte, 327 con la foto da spostare (il caso Rocket's Mewtwo *Winner* mostra che va guardato a parte), 121 con totali diversi, 76 con carte storiche, 10 con varianti o numeri incoerenti.
+- **Unione.** `db/catalog-merge-verified.sql` ricontrolla ogni coppia sulle righe vive (identificativo della fonte invariato, fonte di supporto, variante da identificare, nessuna modifica manuale su carta, voci, inventario o confezioni, nessuna foto da spostare). Poi fa le stesse operazioni del 26 novembre: voci, inventario e confezioni passano alla carta tenuta, la copia viene tolta. La sessione si dichiara automatica (`x-catalog-write-mode`), quindi l'unione non riempie la cronologia manuale.
+- **Perché è rimandata.** Su Turso costa circa 6 milioni di righe scritte: circa 20 per ogni voce spostata o tolta, per gli indici, il testo e i tag. Con il file, come il 26 novembre, non costa scritture. Però il nuovo database (circa 3 GB) non sta accanto a quello attuale (3,4 GB) nei 5 GB gratuiti, quindi andrebbe prima cancellato quello in uso, con il sito fermo fino al cambio su Vercel. Il 4 dicembre si è scelto di aspettare. L'elenco può essere rigenerato prima di applicarlo, e lo script salta comunque le coppie non più valide.
