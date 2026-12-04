@@ -388,3 +388,13 @@ Il riempimento veloce (turni fino a 700.000 scritture stimate, nuovo lavoro ogni
   Sui dati reali gli abbinamenti sono 862, controllati a campione senza errori. Aggiunto ADV1@JP (gruppo "ADV Expansion Pack").
 - **McDonald's inglesi:** il nostro set `MCDONALDS COLLECTION@EN` raccoglie tutti gli anni. La voce `groups` elenca tutti i gruppi McDonald's di TCGplayer, e `matchDenominator` abbina nome e numero stampato "n/totale". La versione olografica usa la stessa immagine della normale, come su TCGplayer. Sui dati reali sono 82 su 82.
 - **Non coperte:** le McDonald's francesi (2018 europeo e 2019 da 40 carte) non sono su TCGplayer. Pokécardex le ha, ma il suo `robots.txt` vieta la raccolta automatica agli agenti AI, quindi non viene usato. Bulbagarden Archives risponde con una verifica Cloudflare e ha soprattutto scansioni inglesi.
+
+## Niente foto giapponesi sulle carte cinesi semplificate (4 dicembre)
+
+Il 2 dicembre è stato deciso che le carte in cinese semplificato (`CHN`) non mostrano la foto dell'edizione giapponese. Il passo delle gemelle però ne aveva già assegnate 1.040.
+
+`REFUSED_REFERENCES` in `src/lib/reference-photo.mjs` raccoglie le lingue di riferimento rifiutate (oggi `CHN` ← `JP`):
+- **gemelle:** non assegnano più quelle foto e tolgono quelle già presenti (`plan.cleared`), così le carte tornano al dorso segnaposto;
+- **TCGplayer:** non crea quei riferimenti dai gruppi giapponesi.
+
+Le foto di riferimento dal cinese tradizionale restano.

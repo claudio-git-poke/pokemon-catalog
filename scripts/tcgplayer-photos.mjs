@@ -22,6 +22,7 @@
 // cards) are exact; for other languages they are labelled reference photos
 // (status 'placeholder', source 'reference:EN' / 'reference:JP'). An image is
 // used only if TCGplayer answers with a real image.
+import {referenceAllowed} from '../src/lib/reference-photo.mjs'
 import {createClient} from '@supabase/supabase-js'
 import {readFileSync} from 'node:fs'
 import {loadAll} from './run-twin-traits.mjs'
@@ -193,8 +194,9 @@ export async function runTcgplayerPhotos({db,mapping,fetchJson=politeJson(),exis
    if(!url||!await exists(url)){stats.noImage++;continue}
    const exact=SAME_LANGUAGE[entry.category].includes(card.lingua)
    const patch=exact?{image_url:url,image_status:'found',image_source:'tcgplayer',image_last_error:null}:{image_url:url,image_status:'placeholder',image_source:'reference:'+(entry.category===85?'JP':'EN')}
-   // A reference never replaces another reference (for example one from a twin).
-   if(!exact&&card.image_url)continue
+   // A reference never replaces another reference (for example one from a twin),
+   // and never comes in a language the owner refused for that card.
+   if(!exact&&(card.image_url||!referenceAllowed(card.lingua,entry.category===85?'JP':'EN')))continue
    const {error}=await db.from('cards').update(patch).eq('id',card.id).in('image_status',['missing','placeholder'])
    if(error)throw Error(error.message)
    exact?stats.exact++:stats.references++

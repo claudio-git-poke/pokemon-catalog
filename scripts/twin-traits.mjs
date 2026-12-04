@@ -10,6 +10,7 @@
 // Western and Asian editions are kept apart: their numbering differs.
 import {readFileSync} from 'node:fs'
 import {sheetLookup,looseKey} from '../src/lib/set-sheet-lookup.mjs'
+import {referenceAllowed,referenceLanguage} from '../src/lib/reference-photo.mjs'
 
 const SPECIES=JSON.parse(readFileSync(new URL('../data/species-names.json',import.meta.url),'utf8'))
 export const FAMILIES=['rarity','type','hp','stage','illustrator','regulation','category','card-type']
@@ -74,7 +75,7 @@ export function planTwinTraits({cards,tags,sheets}){
  const keyOf=printingKeys(sheets),byKey=new Map(),keys=new Map()
  const core=id=>(tags.get(id)||[]).filter(t=>FAMILIES.includes(familyOf(t)))
  for(const c of cards){const k=keyOf(c);keys.set(c.id,k);if(!k)continue;if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(c)}
- const entries=[],photos=[],references=[],stats={without_traits:0,with_twin:0,rejected_names:0,photos:0,references:0}
+ const entries=[],photos=[],references=[],cleared=[],stats={without_traits:0,with_twin:0,rejected_names:0,photos:0,references:0,cleared:0}
  for(const card of cards){
   const k=keys.get(card.id);if(!k)continue
   const promo=isPromo(k),group=byKey.get(k)
@@ -99,13 +100,17 @@ export function planTwinTraits({cards,tags,sheets}){
    const donors=group.filter(r=>r.id!==card.id&&r.image_status==='found'&&r.image_url&&speciesOf(r.nome).size&&sameCard(card.nome,r.nome,{promo:true}))
    const donor=donors.filter(r=>r.lingua===card.lingua).sort((a,b)=>a.id-b.id)[0]
    if(donor){photos.push({card,donor});stats.photos++}
-   else if(donors.length){
-    const ref=[...donors].sort((a,b)=>rank(a.lingua)-rank(b.lingua)||a.id-b.id)[0]
-    if(!(card.image_url===ref.image_url&&card.image_source==='reference:'+ref.lingua)){references.push({card,donor:ref});stats.references++}
+   else{
+    const ref=donors.filter(r=>referenceAllowed(card.lingua,r.lingua)).sort((a,b)=>rank(a.lingua)-rank(b.lingua)||a.id-b.id)[0]
+    if(ref){if(!(card.image_url===ref.image_url&&card.image_source==='reference:'+ref.lingua)){references.push({card,donor:ref});stats.references++}}
    }
   }
  }
- return {entries,photos,references,stats}
+ // A reference in a language the owner refused is taken away, unless a new
+ // reference above replaces it.
+ const replaced=new Set(references.map(r=>r.card.id))
+ for(const card of cards){const lang=referenceLanguage(card);if(lang&&!referenceAllowed(card.lingua,lang)&&!replaced.has(card.id)){cleared.push(card);stats.cleared++}}
+ return {entries,photos,references,cleared,stats}
 }
 export function twinEntry({card,tags,from}){
  return {entry_key:`twin:${card.id}`,card_id:card.id,name:card.nome||'',set_code:card.sigla,language:card.lingua,collector_number:cardNumber(card)||null,

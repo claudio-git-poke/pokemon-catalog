@@ -28,8 +28,8 @@ export async function runTwinTraits({db,sheets,dryRun=false,log=console.log}){
  const rows=plan.entries.map(twinEntry)
  const changed=rows.filter(r=>{const old=existing.get(r.entry_key);return !old||old.card_id!==r.card_id||JSON.stringify([...(old.tags||[])].sort())!==JSON.stringify(r.tags)})
  const wanted=new Set(rows.map(r=>r.entry_key)),stale=[...existing.keys()].filter(k=>!wanted.has(k))
- const summary={cards:cards.length,...plan.stats,twin_entries:rows.length,to_write:changed.length,stale:stale.length,photos:plan.photos.length,references:plan.references.length,dry_run:dryRun}
- await log(`Gemelle: ${summary.with_twin} carte senza tag completate dalla stessa stampa in altre lingue (${changed.length} righe da scrivere, ${stale.length} da togliere), ${summary.photos} foto dalla stessa lingua, ${summary.references} foto di riferimento da un'altra lingua; ${summary.rejected_names} gemelle scartate perché il Pokémon non coincide.`)
+ const summary={cards:cards.length,...plan.stats,twin_entries:rows.length,to_write:changed.length,stale:stale.length,photos:plan.photos.length,references:plan.references.length,cleared:plan.cleared.length,dry_run:dryRun}
+ await log(`Gemelle: ${summary.with_twin} carte senza tag completate dalla stessa stampa in altre lingue (${changed.length} righe da scrivere, ${stale.length} da togliere), ${summary.photos} foto dalla stessa lingua, ${summary.references} foto di riferimento da un'altra lingua, ${summary.cleared} foto di riferimento tolte (lingua rifiutata); ${summary.rejected_names} gemelle scartate perché il Pokémon non coincide.`)
  if(dryRun)return summary
  // Photos first: few rows, and they must not wait behind the many tag rows.
  for(const {card,donor} of plan.photos)await retry(()=>check(db.from('cards').update({image_url:donor.image_url,image_status:'found',image_source:'twin',image_last_error:null}).eq('id',card.id).neq('image_status','found')))
@@ -39,6 +39,10 @@ export async function runTwinTraits({db,sheets,dryRun=false,log=console.log}){
   if(MANUAL.some(k=>Object.hasOwn(card.manual_overrides||{},k)))continue
   if(card.image_url&&!String(card.image_source||'').startsWith('reference:'))continue
   await retry(()=>check(db.from('cards').update({image_url:donor.image_url,image_status:'placeholder',image_source:'reference:'+donor.lingua}).eq('id',card.id).in('image_status',['missing','placeholder'])))
+ }
+ for(const card of plan.cleared){
+  if(MANUAL.some(k=>Object.hasOwn(card.manual_overrides||{},k)))continue
+  await retry(()=>check(db.from('cards').update({image_url:null,image_status:'placeholder',image_source:null}).eq('id',card.id).eq('image_status','placeholder').eq('image_source',card.image_source)))
  }
  for(let i=0;i<changed.length;i+=250)await retry(()=>check(db.from('catalog_search_entries').upsert(changed.slice(i,i+250).map(r=>({...r,updated_at:new Date().toISOString()})),{onConflict:'entry_key'})))
  for(let i=0;i<stale.length;i+=200)await retry(()=>check(db.from('catalog_search_entries').delete().in('entry_key',stale.slice(i,i+200))))
