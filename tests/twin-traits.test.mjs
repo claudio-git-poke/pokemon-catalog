@@ -67,33 +67,36 @@ test('twin writes are retried after a lost connection',async()=>{
  await assert.rejects(retry(async()=>{throw Error('fetch failed')},{attempts:2,wait:async()=>{}}),/fetch failed/)
 })
 
-test('a card without any photo gets its twin in another language as a labelled reference',()=>{
+test('a photo comes only from a twin in the same language (INT and EN are both English), never as a reference from another language',()=>{
  const cards=[
   {id:1,sigla:'SV08@INT',lingua:'INT',source_local_id:'012',nome:'Charizard',image_status:'found',image_url:'int.png'},
   {id:2,sigla:'SSP@DE',lingua:'DE',numero:12,nome:'Glurak',image_status:'found',image_url:'de.png'},
   {id:3,sigla:'SSP@FR',lingua:'FR',numero:12,nome:'Dracaufeu',image_status:'missing'},
   {id:4,sigla:'SSP@ES',lingua:'ES',numero:12,nome:'Charizard',image_status:'placeholder',image_url:'int.png',image_source:'reference:INT'},
   {id:5,sigla:'SSP@PT',lingua:'PT',numero:12,nome:'Pikachu',image_status:'missing'},
-  {id:6,sigla:'SSP@EN',lingua:'EN',numero:12,nome:'Charizard',image_status:'manual',image_url:'m.png'}]
+  {id:6,sigla:'SSP@EN',lingua:'EN',numero:12,nome:'Charizard',image_status:'manual',image_url:'m.png'},
+  {id:7,sigla:'SSP@EN',lingua:'EN',numero:12,nome:'Charizard',image_status:'placeholder',image_url:'int.png',image_source:'reference:INT'}]
  const plan=planTwinTraits({cards,tags:new Map(),sheets})
- assert.deepEqual(plan.photos,[],'no exact photo in the same language')
- assert.deepEqual(plan.references.map(r=>[r.card.id,r.donor.id]),[[3,1]],'INT before DE; already set and different Pokémon skipped; manual photos are never touched')
+ assert.deepEqual(plan.photos.map(r=>[r.card.id,r.donor.id]),[[7,1]],'an English card takes the English photo as an exact photo')
+ assert.deepEqual(plan.references,[],'no reference from another language')
+ assert.deepEqual(plan.cleared.map(c=>c.id),[4],'the Spanish card loses the English reference; the English one gets an exact photo instead')
 })
-test('the worker writes reference photos as placeholders and never over another photo',async()=>{
+test('the worker takes reference photos away, writes same-language photos as exact and never touches another photo',async()=>{
  const pg=new PGlite();try{
   await pg.exec(`create table cards(id bigint primary key,sigla text,lingua text,numero int,source_local_id text,nome text,image_status text,image_url text,image_source text,image_last_error text,manual_overrides jsonb default '{}');
    create table catalog_search_entries(entry_key text primary key,card_id bigint references cards(id) on delete cascade,name text,set_code text,language text,collector_number text,tags text[] default '{}',facts jsonb default '{}',source_url text,source_payload jsonb default '{}',verification text,image_url text,label text,search_text text,release_code text,release_year int,denominator text,updated_at timestamptz);
-   insert into cards values(1,'SV08@INT','INT',12,'012','Charizard','found','int.png',null,null,'{}'),(2,'SSP@FR','FR',12,null,'Dracaufeu','missing',null,null,null,'{}'),(3,'SSP@DE','DE',12,null,'Glurak','placeholder','other.png','pokumon',null,'{}'),(4,'SSP@IT','IT',12,null,'Charizard','missing',null,null,null,'{"image_url":null}');`)
+   insert into cards values(1,'SV08@INT','INT',12,'012','Charizard','found','int.png',null,null,'{}'),(2,'SSP@FR','FR',12,null,'Dracaufeu','placeholder','int.png','reference:INT',null,'{}'),(3,'SSP@DE','DE',12,null,'Glurak','placeholder','other.png','pokumon',null,'{}'),(4,'SSP@IT','IT',12,null,'Charizard','placeholder','int.png','reference:INT',null,'{"image_url":null}'),(5,'SSP@EN','EN',12,null,'Charizard','missing',null,null,null,'{}');`)
   const db=postgresClient(pg)
   const result=await runTwinTraits({db,sheets,log:()=>{}})
-  assert.equal(result.references,3)
+  assert.equal(result.references,0);assert.equal(result.photos,1)
   const rows=Object.fromEntries((await pg.query('select id,image_url,image_status,image_source from cards order by id')).rows.map(r=>[r.id,r]))
-  assert.deepEqual([rows[2].image_url,rows[2].image_status,rows[2].image_source],['int.png','placeholder','reference:INT'])
-  assert.equal(rows[3].image_url,'other.png','an image of another kind stays');assert.equal(rows[4].image_url,null,'manual choice stays')
+  assert.deepEqual([rows[2].image_url,rows[2].image_status,rows[2].image_source],[null,'placeholder',null],'the French card shows the card back again')
+  assert.deepEqual([rows[5].image_url,rows[5].image_status,rows[5].image_source],['int.png','found','twin'],'English photo on an English card: exact')
+  assert.equal(rows[3].image_url,'other.png','an image of another kind stays');assert.equal(rows[4].image_url,'int.png','manual choice stays')
  }finally{await pg.close()}
 })
 
-test('simplified Chinese cards never get a Japanese reference, and lose the ones they have',async()=>{
+test('Chinese cards lose every reference photo, Japanese or Traditional Chinese',async()=>{
  const {planTwinTraits}=await import('../scripts/twin-traits.mjs')
  const sheets=[{sigla:'S8A@JP',code:'S8A',source:'tcgdex'},{sigla:'S8A@CHN',code:'S8A',source:'tcgdex'},{sigla:'S8A@CHN-T',code:'S8A',source:'tcgdex'}]
  const cards=[
@@ -104,6 +107,6 @@ test('simplified Chinese cards never get a Japanese reference, and lose the ones
   {id:5,sigla:'S8A@CHN-T',lingua:'CHN-T',numero:2,nome:'Raichu',image_status:'placeholder',image_url:null,image_source:null},
   {id:6,sigla:'S8A@CHN',lingua:'CHN',numero:9,nome:'Mew',image_status:'placeholder',image_url:'x.png',image_source:'reference:CHN-T'}]
  const plan=planTwinTraits({cards,tags:new Map(),sheets})
- assert.deepEqual(plan.references.map(r=>[r.card.id,r.donor.id]),[[5,3]],'CHN-T may borrow the Japanese photo, CHN may not')
- assert.deepEqual(plan.cleared.map(c=>c.id),[2],'the Japanese reference goes; a Traditional Chinese one stays')
+ assert.deepEqual(plan.references,[],'no card borrows a photo in another language')
+ assert.deepEqual(plan.cleared.map(c=>c.id),[2,6])
 })

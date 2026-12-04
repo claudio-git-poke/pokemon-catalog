@@ -257,6 +257,13 @@ jobs:
         run: node --experimental-strip-types scripts/run-source-manifest-audit.mjs
         env:
           ATLAS_DATA_DIR: .catalog-data
+      # Every work run: a card shows only a photo in its own language, otherwise
+      # the card back (4 December 2026). Takes away the reference photos left.
+      - name: "A e B · Foto solo nella lingua della carta"
+        if: steps.prepare.outputs.mode == 'work'
+        continue-on-error: true
+        timeout-minutes: 10
+        run: node --experimental-strip-types scripts/clear-reference-photos.mjs
       # Runs in every work run, last, so the coverage page reflects this run.
       - name: "A e B · Copertura"
         if: steps.prepare.outputs.mode == 'work'

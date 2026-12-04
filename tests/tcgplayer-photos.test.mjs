@@ -35,7 +35,7 @@ test('the group named with the set code and the plain printing win',()=>{
  assert.equal(chooseGroup(cards,[{groupId:6,name:'Black and White Promos',category:3,products:prods}],{sigla:'2013BW@FR'}).chosen,null,"a McDonald's year needs that year's group")
 })
 
-test('same-language photos are exact, others are references, never over a photo or a reference',async()=>{
+test('same-language photos are exact, photos in another language are not used, never over a photo',async()=>{
  const rows=[
   {id:1,sigla:'E1@JP',lingua:'JP',numero:18,nome:'Abra',image_status:'placeholder',image_url:null,image_source:null,manual_overrides:{}},
   {id:2,sigla:'E1@JP',lingua:'JP',numero:84,nome:'Alakazam',image_status:'placeholder',image_url:'r.png',image_source:'reference:EN',manual_overrides:{}},
@@ -49,12 +49,12 @@ test('same-language photos are exact, others are references, never over a photo 
  const mapping={'E1@JP':{category:85,group:10,ratio:1},'EX3@DE':{category:3,group:20,ratio:1}}
  const logs=[]
  const stats=await runTcgplayerPhotos({db,mapping,fetchJson:async u=>lists[u],exists:async()=>true,log:l=>logs.push(l)})
- assert.deepEqual(updates.sort(),[1,2,3])
+ assert.deepEqual(updates.sort(),[1,2])
  assert.deepEqual([rows[0].image_status,rows[0].image_source],['found','tcgplayer'])
  assert.deepEqual([rows[1].image_status,rows[1].image_source],['found','tcgplayer'],'an exact photo replaces a reference')
- assert.deepEqual([rows[2].image_status,rows[2].image_source],['placeholder','reference:EN'])
+ assert.deepEqual([rows[2].image_url,rows[2].image_status,rows[2].image_source],[null,'missing',null],'a German card keeps the card back: no English photo')
  assert.equal(rows[3].image_url,'twin.png');assert.equal(rows[4].image_url,'ok.png')
- assert.equal(stats.exact,2);assert.equal(stats.references,1);assert.match(logs[0],/2 foto esatte e 1 di riferimento/)
+ assert.equal(stats.exact,2);assert.equal(stats.references,0);assert.match(logs[0],/2 foto esatte e 0 di riferimento/)
 })
 
 test('old promo lists with running numbers match by name, or by name within 8 numbers',async()=>{
