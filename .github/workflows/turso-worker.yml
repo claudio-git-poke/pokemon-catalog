@@ -84,6 +84,8 @@ jobs:
           TURSO_ESTIMATE_RATIO: '1'
           TURSO_WORKER_WORKFLOW: turso-worker.yml
           GITHUB_TOKEN: ${{ github.token }}
+      # Il controllo del budget riconosce i turni con quota da questo passo
+      # (BUDGETED_STEP in scripts/turso-budget.mjs): non rinominarlo.
       - name: Segreti locali dell'esecuzione
         if: steps.budget.outputs.allowed == 'true'
         run: |
