@@ -41,6 +41,41 @@ function nextReset(now,resetDay){
 }
 function daysLeftInPeriod(now,resetDay){return Math.max(1,Math.ceil((nextReset(now,resetDay)-now)/86400000))}
 
+// Start of the previous worker run that received a budget, for the
+// time-proportional share. A run that skipped its turn at the budget check
+// spent nothing, so it must not count: the scheduler starts a run every 30
+// minutes, and counting those runs gave each one a 30-minute share, always
+// below the minimum, so from 3 December at 19:00 UTC every run skipped and the
+// worker stopped. A budgeted run is recognised by BUDGETED_STEP (the first
+// step that runs only with a budget) having succeeded. When no budgeted run is
+// found among the recent ones, the oldest of them is used: nothing was spent
+// since then either. Unknown (no access, API errors): null or the latest
+// run, which keep the share small.
+export const BUDGETED_STEP="Segreti locali dell'esecuzione"
+export async function previousBudgetedRunAt({repo,token,workflow,runId,fetchImpl=fetch,maxLookups=60}={}){
+ if(!repo||!token||!workflow||!/^[\w.-]+\/[\w.-]+$/.test(repo)||!/^[\w.-]+\.ya?ml$/.test(workflow))return null
+ const headers={authorization:'Bearer '+token,accept:'application/vnd.github+json'}
+ let runs
+ try{
+  const response=await fetchImpl(`https://api.github.com/repos/${repo}/actions/workflows/${workflow}/runs?status=completed&per_page=100`,{headers})
+  if(!response.ok)return null
+  runs=((await response.json()).workflow_runs||[]).filter(r=>String(r.id)!==String(runId)&&r.conclusion==='success'&&Number.isFinite(Date.parse(r.run_started_at||'')))
+ }catch{return null}
+ let oldest=null,lookups=0
+ for(const run of runs){
+  const at=Date.parse(run.run_started_at)
+  if(lookups++>=maxLookups)return oldest??at
+  try{
+   const response=await fetchImpl(`https://api.github.com/repos/${repo}/actions/runs/${run.id}/jobs?per_page=100`,{headers})
+   if(!response.ok)return at
+   const steps=((await response.json()).jobs||[]).flatMap(j=>j.steps||[])
+   if(steps.some(step=>step.name===BUDGETED_STEP&&step.conclusion==='success'))return at
+  }catch{return at}
+  oldest=at
+ }
+ return oldest
+}
+
 // Spread what is left below the stop ratio over the remaining days and runs,
 // so a single large backlog cannot spend the whole month at once.
 // spendBy (optional, within the current period) spends what is left by that

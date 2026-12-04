@@ -64,3 +64,34 @@ test('the estimate ratio turns the real share into estimated writes',()=>{
  assert.ok(Math.abs(scaled.writes-plain.writes/0.7)<=2)
  assert.throws(()=>planBudget(usage(0),{now,estimateRatio:0.2}),/Rapporto/)
 })
+
+test('the previous run for the share is the last one that received a budget, not one that skipped its turn',async()=>{
+ const {previousBudgetedRunAt,BUDGETED_STEP}=await import('../scripts/turso-budget.mjs')
+ const run=(id,at,conclusion='success')=>({id,run_started_at:at,conclusion})
+ const runs=[run(9,'2026-12-04T19:41:00Z'),run(8,'2026-12-04T19:11:00Z'),run(7,'2026-12-04T18:41:00Z','failure'),run(6,'2026-12-04T18:11:00Z'),run(5,'2026-12-03T18:41:00Z'),run(4,'2026-12-03T18:11:00Z')]
+ const steps={8:'skipped',6:'skipped',5:'success',4:'success'}
+ const calls=[]
+ const fetchImpl=async url=>{
+  calls.push(url)
+  if(url.includes('/workflows/turso-worker.yml/runs'))return {ok:true,async json(){return {workflow_runs:runs}}}
+  const id=Number(url.match(/runs\/(\d+)\/jobs/)[1])
+  return {ok:true,async json(){return {jobs:[{steps:[{name:'Budget Turso di questa esecuzione',conclusion:'success'},{name:BUDGETED_STEP,conclusion:steps[id]}]}]}}}
+ }
+ const options={repo:'o/r',token:'t',workflow:'turso-worker.yml',runId:9,fetchImpl}
+ assert.equal(await previousBudgetedRunAt(options),Date.parse('2026-12-03T18:41:00Z'),'runs 8 and 6 skipped their turn, 7 failed: the share starts from run 5')
+ assert.ok(!calls.some(u=>u.includes('/runs/9/')||u.includes('/runs/7/')),'the current and failed runs are not looked up')
+ const none={...options,fetchImpl:async url=>url.includes('/jobs')?{ok:true,async json(){return {jobs:[{steps:[{name:BUDGETED_STEP,conclusion:'skipped'}]}]}}}:fetchImpl(url)}
+ assert.equal(await previousBudgetedRunAt(none),Date.parse('2026-12-03T18:11:00Z'),'no budgeted run among the recent ones: the oldest of them')
+ assert.equal(await previousBudgetedRunAt({...options,maxLookups:1}),Date.parse('2026-12-04T19:11:00Z'),'lookup limit: the oldest run looked at')
+ const jobsDown={...options,fetchImpl:async url=>url.includes('/jobs')?{ok:false,status:500}:fetchImpl(url)}
+ assert.equal(await previousBudgetedRunAt(jobsDown),Date.parse('2026-12-04T19:11:00Z'),'unknown: the latest run keeps the share small')
+ assert.equal(await previousBudgetedRunAt({...options,fetchImpl:async()=>({ok:false,status:403})}),null)
+ assert.equal(await previousBudgetedRunAt({...options,repo:'bad repo'}),null)
+})
+
+test('the worker workflow still has the step that marks a budgeted run',async()=>{
+ const {BUDGETED_STEP}=await import('../scripts/turso-budget.mjs')
+ const {readFile}=await import('node:fs/promises')
+ const yml=await readFile(new URL('../.github/workflows/turso-worker.yml',import.meta.url),'utf8')
+ assert.match(yml,new RegExp('- name: '+BUDGETED_STEP.replace(/[.*+?^${}()|[\]\\]/g,'\\$&')+"\\n\\s+if: steps\\.budget\\.outputs\\.allowed == 'true'"))
+})
