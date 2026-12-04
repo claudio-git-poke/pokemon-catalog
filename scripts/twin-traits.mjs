@@ -2,15 +2,15 @@
 // number) documented in another language. Rarity, Pokémon type, HP, stage,
 // illustrator, regulation mark, category (ex, V, GX...) and card type do not
 // change with the language, so a card without any of them borrows them from
-// its twins. Finish, stamps, sizes and variants are never copied. An exact
-// photo is borrowed only from a twin in the same language; a card still
-// without one gets the photo of its twin in another language as a labelled
-// reference (status 'placeholder', source 'reference:<language>'), never
-// counted as an exact photo and replaced as soon as an exact one is found.
+// its twins. Finish, stamps, sizes and variants are never copied. A photo is
+// borrowed only from a twin in the same language (INT and EN are both
+// English); a card without one keeps the card back placeholder. Reference
+// photos from another language are no longer made (4 December 2026) and the
+// existing ones are taken away.
 // Western and Asian editions are kept apart: their numbering differs.
 import {readFileSync} from 'node:fs'
 import {sheetLookup,looseKey} from '../src/lib/set-sheet-lookup.mjs'
-import {referenceAllowed,referenceLanguage} from '../src/lib/reference-photo.mjs'
+import {referenceAllowed,referenceLanguage,sameLanguage} from '../src/lib/reference-photo.mjs'
 
 const SPECIES=JSON.parse(readFileSync(new URL('../data/species-names.json',import.meta.url),'utf8'))
 export const FAMILIES=['rarity','type','hp','stage','illustrator','regulation','category','card-type']
@@ -98,7 +98,7 @@ export function planTwinTraits({cards,tags,sheets}){
   }
   if(!['found','manual'].includes(card.image_status)){
    const donors=group.filter(r=>r.id!==card.id&&r.image_status==='found'&&r.image_url&&speciesOf(r.nome).size&&sameCard(card.nome,r.nome,{promo:true}))
-   const donor=donors.filter(r=>r.lingua===card.lingua).sort((a,b)=>a.id-b.id)[0]
+   const donor=donors.filter(r=>sameLanguage(r.lingua,card.lingua)).sort((a,b)=>(a.lingua!==card.lingua)-(b.lingua!==card.lingua)||a.id-b.id)[0]
    if(donor){photos.push({card,donor});stats.photos++}
    else{
     const ref=donors.filter(r=>referenceAllowed(card.lingua,r.lingua)).sort((a,b)=>rank(a.lingua)-rank(b.lingua)||a.id-b.id)[0]
@@ -106,9 +106,9 @@ export function planTwinTraits({cards,tags,sheets}){
    }
   }
  }
- // A reference in a language the owner refused is taken away, unless a new
- // reference above replaces it.
- const replaced=new Set(references.map(r=>r.card.id))
+ // A reference in a language that is not allowed is taken away, unless a
+ // photo or a reference above replaces it.
+ const replaced=new Set([...photos,...references].map(r=>r.card.id))
  for(const card of cards){const lang=referenceLanguage(card);if(lang&&!referenceAllowed(card.lingua,lang)&&!replaced.has(card.id)){cleared.push(card);stats.cleared++}}
  return {entries,photos,references,cleared,stats}
 }

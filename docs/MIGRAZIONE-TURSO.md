@@ -340,7 +340,9 @@ dopo l’analisi del workflow «Analisi pubblicazioni in attesa»). Da allora:
   solo per voci il cui contenuto è cambiato (le rimozioni sempre);
 - i metadati già controllati si ricontrollano dopo 180 giorni invece di 14.
 
-## Foto di riferimento (2 dicembre)
+## Foto di riferimento (2 dicembre, tolte il 4 dicembre)
+
+> **4 dicembre:** una carta mostra solo una foto nella propria lingua; altrimenti il dorso segnaposto. Le foto di riferimento non si creano più (`referenceAllowed` è sempre falso) e il passaggio «A e B · Foto solo nella lingua della carta» (`scripts/clear-reference-photos.mjs`) toglie quelle rimaste in ogni giro di lavoro. INT ed EN sono la stessa lingua (inglese): una foto EN su una carta INT diventa una foto esatta. Il resto di questa sezione descrive com'era prima.
 
 Una carta senza foto esatta prende, se esiste, la foto della stessa stampa in
 un’altra lingua (stesso set, numero e Pokémon; prima EN/INT, poi JP per le
@@ -393,11 +395,11 @@ Il riempimento veloce (turni fino a 700.000 scritture stimate, nuovo lavoro ogni
 
 Il 2 dicembre è stato deciso che le carte in cinese semplificato (`CHN`) non mostrano la foto dell'edizione giapponese. Il passo delle gemelle però ne aveva già assegnate 1.040.
 
-`REFUSED_REFERENCES` in `src/lib/reference-photo.mjs` raccoglie le lingue di riferimento rifiutate (oggi `CHN` ← `JP`):
+`REFUSED_REFERENCES` in `src/lib/reference-photo.mjs` raccoglieva le lingue di riferimento rifiutate (`CHN` ← `JP`; sostituito la sera stessa dal divieto di tutte le foto di riferimento, vedi sopra):
 - **gemelle:** non assegnano più quelle foto e tolgono quelle già presenti (`plan.cleared`), così le carte tornano al dorso segnaposto;
 - **TCGplayer:** non crea quei riferimenti dai gruppi giapponesi.
 
-Le foto di riferimento dal cinese tradizionale restano.
+Le foto di riferimento dal cinese tradizionale erano rimaste: dalla sera del 4 dicembre si tolgono anche quelle.
 
 ## Doppioni tra fonti con sigle diverse (4 dicembre, non ancora applicato)
 
