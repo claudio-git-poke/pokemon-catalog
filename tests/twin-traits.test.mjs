@@ -92,3 +92,18 @@ test('the worker writes reference photos as placeholders and never over another 
   assert.equal(rows[3].image_url,'other.png','an image of another kind stays');assert.equal(rows[4].image_url,null,'manual choice stays')
  }finally{await pg.close()}
 })
+
+test('simplified Chinese cards never get a Japanese reference, and lose the ones they have',async()=>{
+ const {planTwinTraits}=await import('../scripts/twin-traits.mjs')
+ const sheets=[{sigla:'S8A@JP',code:'S8A',source:'tcgdex'},{sigla:'S8A@CHN',code:'S8A',source:'tcgdex'},{sigla:'S8A@CHN-T',code:'S8A',source:'tcgdex'}]
+ const cards=[
+  {id:1,sigla:'S8A@JP',lingua:'JP',numero:1,nome:'Pikachu',image_status:'found',image_url:'jp1.png'},
+  {id:2,sigla:'S8A@CHN',lingua:'CHN',numero:1,nome:'Pikachu',image_status:'placeholder',image_url:'jp1.png',image_source:'reference:JP'},
+  {id:3,sigla:'S8A@JP',lingua:'JP',numero:2,nome:'Raichu',image_status:'found',image_url:'jp2.png'},
+  {id:4,sigla:'S8A@CHN',lingua:'CHN',numero:2,nome:'Raichu',image_status:'placeholder',image_url:null,image_source:null},
+  {id:5,sigla:'S8A@CHN-T',lingua:'CHN-T',numero:2,nome:'Raichu',image_status:'placeholder',image_url:null,image_source:null},
+  {id:6,sigla:'S8A@CHN',lingua:'CHN',numero:9,nome:'Mew',image_status:'placeholder',image_url:'x.png',image_source:'reference:CHN-T'}]
+ const plan=planTwinTraits({cards,tags:new Map(),sheets})
+ assert.deepEqual(plan.references.map(r=>[r.card.id,r.donor.id]),[[5,3]],'CHN-T may borrow the Japanese photo, CHN may not')
+ assert.deepEqual(plan.cleared.map(c=>c.id),[2],'the Japanese reference goes; a Traditional Chinese one stays')
+})
