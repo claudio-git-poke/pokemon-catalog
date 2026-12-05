@@ -411,20 +411,21 @@ L'unione del 26 novembre cercava le copie con la stessa sigla. Restano le copie 
 
 ## Foto da altre fonti (5 dicembre)
 
-Per le carte che mostrano ancora il dorso, il passaggio «A e B · Foto da altre fonti» (`scripts/apply-extra-photos.mjs`) mette le foto esatte trovate su altri siti, dall'elenco controllato `data/foto-altre-fonti.json.gz` (3.336 carte). Le immagini restano sui siti di origine, come quelle di TCGplayer.
+Per le carte che mostrano ancora il dorso, il passaggio «A e B · Foto da altre fonti» (`scripts/apply-extra-photos.mjs`) mette le foto esatte trovate su altri siti, dall'elenco controllato `data/foto-altre-fonti.json.gz` (3.480 carte). Le immagini restano sui siti di origine, come quelle di TCGplayer.
 
 | Fonte | Carte | Lingua | Come sono state abbinate |
 |---|---|---|---|
 | Sito ufficiale coreano (`pokemoncard.co.kr`) | 433 | KOR | Stesso set e numero del file ufficiale (S12a, SV2a, M6a). Comprende 30 carte M6a che avevano la foto di un'altra carta (numero spostato di 113): quelle si correggono solo se hanno ancora la foto sbagliata. |
 | Poképédia | 985 | FR, JP | File con il numero della carta e pagina della carta con lo stesso nome o Pokémon: kit allenatore, McDonald's 2011–2024, promo DP/HGSS/SM/SV, EX Forces Cachées, collezioni classiche di Célébrations e 30e Anniversaire (per nome), set giapponesi PMCG e ★VS, promo XY-P solo dove numero e nome coincidono con l'elenco ufficiale. |
 | Bisafans | 1.918 | DE | Tabelle dei set (numero, nome tedesco, scansione): Base, Neo, e-card, EX, promo Wizards/SM/SWSH, McDonald's 2019–2024. |
+| WikiDex | 144 | ES | Set Base e Neo Génesis: dalla lista del set alla pagina della carta (solo pagine `/wiki/`, come chiede il robots.txt) e alla sua immagine. |
 
 Controlli fatti prima di scrivere l'elenco:
 
-- **Lingua.** Fogli di confronto per ogni set di ogni fonte; per Bisafans anche il testo letto con l'OCR su tutte le 1.942 scansioni e, per quelle che non risultavano tedesche, un controllo a occhio. Tolte 9 scansioni inglesi e 3 giapponesi che Bisafans usa al posto di quelle tedesche mancanti.
-- **Stessa carta.** Ogni scansione di Bisafans è confrontata con la foto della stessa carta in un'altra lingua (punti dell'illustrazione, SIFT). Tolte 2 carte con le immagini scambiate sul sito (EX Delta Species 4 e 5), 2 dorsi e le 8 McDonald's 2011 capovolte.
+- **Lingua.** Fogli di confronto per ogni set di ogni fonte; per Bisafans e WikiDex anche il testo letto con l'OCR su tutte le scansioni e, per quelle che non risultavano nella lingua giusta, un controllo a occhio. Tolte 9 scansioni inglesi e 3 giapponesi che Bisafans usa al posto di quelle tedesche mancanti, e 3 inglesi di WikiDex. Alcune carte vecchie sono scansioni della prima edizione (timbro «1. Auflage»/«Edición 1»): per questi set il catalogo non distingue le edizioni.
+- **Stessa carta.** Ogni scansione di Bisafans e WikiDex è confrontata con la foto della stessa carta in un'altra lingua (punti dell'illustrazione, SIFT). Tolte 2 carte con le immagini scambiate sul sito (EX Delta Species 4 e 5), 2 dorsi e le 8 McDonald's 2011 capovolte.
 - **Collegamenti.** Tutti gli indirizzi rispondono con un'immagine; il passaggio li ricontrolla comunque prima di scrivere e scarta il dorso di Bisafans (sempre lo stesso file, 106.765 byte).
 
 Regole del passaggio: scrive solo su carte ancora senza foto (`missing` o `placeholder`), con stessa sigla, numero e identificativo della fonte, e senza foto scelta a mano; `image_source` dice da dove viene (`pokemon-korea`, `pokepedia`, `bisafans`, `wikidex`). Gira in ogni giro di lavoro prima di «Foto solo nella lingua della carta», quindi una foto di riferimento ancora presente diventa direttamente una foto esatta. Le carte già sistemate non costano altre scritture; `EXTRA_PHOTOS=off` lo spegne.
 
-Restano senza fonte: le promo giapponesi XY-P, SM-P e S-P con numeri del catalogo che non corrispondono all'elenco ufficiale (es. la XY-P 25 è Slurpuff, non Muscle Band), i primi set EX tedeschi dove Bisafans ha solo il dorso, le carte italiane, le cinesi semplificate.
+Restano senza fonte: le promo giapponesi XY-P, SM-P e S-P con numeri del catalogo che non corrispondono all'elenco ufficiale (es. la XY-P 25 è Slurpuff, non Muscle Band), i primi set EX tedeschi dove Bisafans ha solo il dorso, gli altri set spagnoli (su WikiDex le scansioni sono inglesi), le carte italiane, le cinesi semplificate.
