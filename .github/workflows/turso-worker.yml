@@ -257,6 +257,15 @@ jobs:
         run: node --experimental-strip-types scripts/run-source-manifest-audit.mjs
         env:
           ATLAS_DATA_DIR: .catalog-data
+      # Every work run: exact photos from other sites (Korean official site,
+      # Poképédia, Bisafans, WikiDex) for cards still showing the card back,
+      # from the checked list data/foto-altre-fonti.json.gz (5 December 2026).
+      # Before the reference cleanup, so a reference becomes an exact photo directly.
+      - name: "A e B · Foto da altre fonti"
+        if: steps.prepare.outputs.mode == 'work'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: node --experimental-strip-types scripts/apply-extra-photos.mjs
       # Every work run: a card shows only a photo in its own language, otherwise
       # the card back (4 December 2026). Takes away the reference photos left.
       - name: "A e B · Foto solo nella lingua della carta"
