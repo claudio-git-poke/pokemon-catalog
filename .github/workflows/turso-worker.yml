@@ -265,6 +265,14 @@ jobs:
         continue-on-error: true
         timeout-minutes: 20
         run: node --experimental-strip-types scripts/apply-extra-photos.mjs
+      # Every work run, until nothing is left: the card type (Supporter, Item,
+      # Tool, Stadium, basic/special Energy) of TCGdex entries saved before it
+      # was read, from their own source data (7 December 2026).
+      - name: "A e B · Tipo di carta dalle fonti"
+        if: steps.prepare.outputs.mode == 'work'
+        continue-on-error: true
+        timeout-minutes: 20
+        run: node --experimental-strip-types scripts/backfill-card-type.mjs
       # Every work run: a card shows only a photo in its own language, otherwise
       # the card back (4 December 2026). Takes away the reference photos left.
       - name: "A e B · Foto solo nella lingua della carta"
