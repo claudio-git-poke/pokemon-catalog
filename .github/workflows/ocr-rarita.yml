@@ -1,0 +1,48 @@
+# Una tantum, avvio a mano: legge la rarità stampata sulle foto delle carte
+# asiatiche dei set moderni che nessuna fonte dà (decisione dell'8 dicembre
+# 2026). Il risultato va sul ramo ocr-rarita, da controllare prima di usarlo.
+name: OCR rarità asiatiche
+on:
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  leggi:
+    runs-on: ubuntu-latest
+    timeout-minutes: 350
+    strategy:
+      fail-fast: false
+      matrix:
+        part: [0, 1, 2, 3]
+    steps:
+      - uses: actions/checkout@v4
+      - run: sudo apt-get update -qq && sudo apt-get install -y -qq tesseract-ocr && pip install -q pillow
+      - name: Controllo su carte con rarità nota
+        run: python3 strumenti/ocr-rarita.py data/ocr-rarita-controllo.json.gz controllo-${{ matrix.part }}.jsonl ${{ matrix.part }} 4
+      - name: Carte senza rarità
+        run: python3 strumenti/ocr-rarita.py data/ocr-rarita-da-leggere.json.gz letti-${{ matrix.part }}.jsonl ${{ matrix.part }} 4
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: ocr-${{ matrix.part }}
+          path: '*.jsonl'
+  salva:
+    needs: leggi
+    if: always()
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/download-artifact@v4
+        with:
+          path: risultati
+      - name: Salva sul ramo ocr-rarita
+        run: |
+          mkdir -p data/ocr-rarita
+          cat risultati/*/letti-*.jsonl | gzip -n > data/ocr-rarita/letti.jsonl.gz
+          cat risultati/*/controllo-*.jsonl | gzip -n > data/ocr-rarita/controllo.jsonl.gz
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git checkout -b ocr-rarita
+          git add data/ocr-rarita
+          git commit -m "Rarità lette dalle foto (OCR), da controllare"
+          git push -f origin ocr-rarita
