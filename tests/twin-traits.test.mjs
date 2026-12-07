@@ -53,7 +53,11 @@ test('the worker step writes twin entries and photos once, and removes them when
   assert.deepEqual(row.tags,['rarity:double-rare','type:fire']);assert.equal(row.verification,'catalog');assert.deepEqual(row.source_payload.from_card_ids,[1])
   assert.equal((await pg.query('select image_url from cards where id=3')).rows[0].image_url,'it.png')
   assert.equal((await runTwinTraits({db,sheets,log:()=>{}})).to_write,0,'nothing to write twice')
+  // Own rarity, still no type: the twin keeps giving only the type.
   await pg.exec(`update catalog_search_entries set tags='{rarity:special}' where entry_key='card:3'`)
+  await runTwinTraits({db,sheets,log:()=>{}})
+  assert.deepEqual((await pg.query(`select tags from catalog_search_entries where entry_key='twin:3'`)).rows[0].tags,['type:fire'])
+  await pg.exec(`update catalog_search_entries set tags='{rarity:special,type:fire}' where entry_key='card:3'`)
   const third=await runTwinTraits({db,sheets,log:()=>{}});assert.equal(third.stale,1)
   assert.deepEqual((await pg.query(`select entry_key from catalog_search_entries where entry_key like 'twin:%'`)).rows.map(r=>r.entry_key),['twin:2'])
  }finally{await pg.close()}
@@ -109,4 +113,14 @@ test('Chinese cards lose every reference photo, Japanese or Traditional Chinese'
  const plan=planTwinTraits({cards,tags:new Map(),sheets})
  assert.deepEqual(plan.references,[],'no card borrows a photo in another language')
  assert.deepEqual(plan.cleared.map(c=>c.id),[2,6])
+})
+
+test('a card with some tags borrows only the families it lacks',()=>{
+ const cards=[
+  {id:1,sigla:'SV08@INT',lingua:'INT',source_local_id:'012',nome:'Charizard',image_status:'found',image_url:'a'},
+  {id:2,sigla:'SV08@DE',lingua:'DE',source_local_id:'012',nome:'Glurak',image_status:'found',image_url:'b'}]
+ const tags=new Map([[1,['rarity:double-rare','hp:330','illustrator:5ban-graphics','stage:stage-2']],[2,['rarity:doppelselten','stage:phase-2']]])
+ const plan=planTwinTraits({cards,tags,sheets})
+ assert.deepEqual(plan.entries.map(e=>[e.card.id,e.tags]),[[2,['hp:330','illustrator:5ban-graphics']]])
+ assert.equal(plan.stats.partial,2,'both cards lack some family')
 })

@@ -75,13 +75,16 @@ export function planTwinTraits({cards,tags,sheets}){
  const keyOf=printingKeys(sheets),byKey=new Map(),keys=new Map()
  const core=id=>(tags.get(id)||[]).filter(t=>FAMILIES.includes(familyOf(t)))
  for(const c of cards){const k=keyOf(c);keys.set(c.id,k);if(!k)continue;if(!byKey.has(k))byKey.set(k,[]);byKey.get(k).push(c)}
- const entries=[],photos=[],references=[],cleared=[],stats={without_traits:0,with_twin:0,rejected_names:0,photos:0,references:0,cleared:0}
+ const entries=[],photos=[],references=[],cleared=[],stats={without_traits:0,partial:0,with_twin:0,rejected_names:0,photos:0,references:0,cleared:0}
  for(const card of cards){
   const k=keys.get(card.id);if(!k)continue
   const promo=isPromo(k),group=byKey.get(k)
-  if(!core(card.id).length){
-   stats.without_traits++
-   const refs=group.filter(r=>r.id!==card.id&&core(r.id).length)
+  // Families the card's own sources do not give (a card with a rarity but
+  // without HP or illustrator borrows only those).
+  const own=new Set(core(card.id).map(familyOf)),missing=FAMILIES.filter(f=>!own.has(f))
+  if(missing.length){
+   if(!own.size)stats.without_traits++;else stats.partial=(stats.partial||0)+1
+   const refs=group.filter(r=>r.id!==card.id&&core(r.id).some(t=>missing.includes(familyOf(t))))
    const twins=refs.filter(r=>sameCard(card.nome,r.nome,{promo}))
    if(refs.length&&!twins.length)stats.rejected_names++
    if(twins.length){
@@ -89,7 +92,7 @@ export function planTwinTraits({cards,tags,sheets}){
     const ranked=[...twins].sort((a,b)=>(WESTERN_FIRST.includes(b.lingua)-WESTERN_FIRST.includes(a.lingua))||a.id-b.id)
     const best=ranked.filter(r=>WESTERN_FIRST.includes(r.lingua)).length?ranked.filter(r=>WESTERN_FIRST.includes(r.lingua)):ranked
     const copied=[]
-    for(const family of FAMILIES){
+    for(const family of missing){
      const values=best.map(r=>core(r.id).filter(t=>familyOf(t)===family).sort().join('|')).filter(Boolean)
      if(values.length&&values.every(v=>v===values[0]))copied.push(...values[0].split('|'))
     }
