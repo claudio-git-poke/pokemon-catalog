@@ -41,3 +41,35 @@ test('historical Atlas metadata is persisted once without changing source identi
   assert.equal(c.source_uid,card.source_uid);assert.equal(c.image_url,'manual-photo');assert.ok(c.traits_checked_at)
  }finally{await pg.close()}
 })
+test('HP, stage and illustrator come from the archive, in the shared vocabulary',()=>{
+ const m={...detail.metadata,hp:70,stage:'기본',author:['Naoki Saito']}
+ const e=atlasMetadataEntry(card,{...detail,metadata:m},set)
+ for(const t of ['hp:70','stage:basic','illustrator:naoki-saito','card-type:pokemon'])assert.ok(e.tags.includes(t),t)
+ const trainer=atlasMetadataEntry(card,{...detail,metadata:{...m,card_type:'서포트',hp:70,stage:'기본',types:[]}},set)
+ assert.ok(!trainer.tags.some(t=>/^(hp|stage):/.test(t)),'no HP or stage on a trainer')
+})
+test('stage names of all three regions, and V進化 decided by the name',async()=>{
+ const {atlasStage}=await import('../scripts/atlas-metadata.mjs')
+ assert.equal(atlasStage('たね','ピカチュウ'),'basic');assert.equal(atlasStage('1 進化','ライチュウ'),'stage-1')
+ assert.equal(atlasStage('2진화','x'),'stage-2');assert.equal(atlasStage('1階進化','x'),'stage-1');assert.equal(atlasStage('基礎','x'),'basic')
+ assert.equal(atlasStage('V進化','ピカチュウVMAX'),'vmax');assert.equal(atlasStage('V進化','アルセウスVSTAR'),'vstar');assert.equal(atlasStage('V進化','x'),null)
+ assert.equal(atlasStage('M進化','x'),'mega');assert.equal(atlasStage('其他','x'),null);assert.equal(atlasStage(null,'x'),null)
+})
+test('cards read before HP, stage and illustrator existed are read again once, writing only changed tags',async()=>{
+ const pg=new PGlite()
+ try{
+  await pg.exec(`create role anon;create role authenticated;create role service_role;
+  create table cards(id bigint primary key,nome text,sigla text,lingua text,source_uid text,source_card_id text,source_language text,source_local_id text,numero int,codice text,image_url text,image_status text);`)
+  await pg.exec(await readFile(new URL('../db/catalog-identification.sql',import.meta.url),'utf8'))
+  await pg.exec(`insert into cards values(1,'악비르','SV1S@KOR','KOR','atlas:ko:SV1S-043','SV1S-043','ko','043',43,null,null,'missing','2026-11-20T00:00:00Z','2027-05-01T00:00:00Z',null)`)
+  const full={...detail,metadata:{...detail.metadata,hp:70,stage:'기본',author:['Naoki Saito']}}
+  const db=postgresClient(pg),options={db,root:'unused',log:async()=>{},loadSets:async()=>[set],loadCards:async()=>[full]}
+  const first=await enrichAtlasMetadata(options)
+  assert.equal(first.checked,1);assert.equal(first.changed,1)
+  assert.equal((await enrichAtlasMetadata(options)).attempted,0,'read again only once')
+  const saved=(await pg.query("select tags from catalog_search_entries where entry_key='atlas-metadata:1'")).rows[0]
+  assert.ok(saved.tags.includes('illustrator:naoki-saito'))
+  await pg.exec(`update cards set traits_checked_at='2026-11-20T00:00:00Z'`)
+  assert.equal((await enrichAtlasMetadata(options)).changed,0,'same tags: nothing written')
+ }finally{await pg.close()}
+})
