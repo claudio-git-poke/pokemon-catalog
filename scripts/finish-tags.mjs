@@ -23,6 +23,21 @@ export function loadTcgdexFinishes(file=new URL('../data/finitura-tcgdex.json.gz
  if(!existsSync(file))return []
  return JSON.parse(gunzipSync(readFileSync(file)).toString('utf8')).cards
 }
+// Rarity of Asian cards that no source of their own gives, from TCGdex
+// (ja, ko, zh-tw, zh-cn, id, th), downloaded on 8 December 2026.
+export function loadTcgdexRarities(file=new URL('../data/rarita-asiatiche-tcgdex.json.gz',import.meta.url)){
+ if(!existsSync(file))return []
+ return JSON.parse(gunzipSync(readFileSync(file)).toString('utf8')).cards
+}
+export function planRarity({cards,rarity,rarities=[]}){
+ const byId=new Map(cards.map(c=>[c.id,c])),plan=new Map()
+ for(const r of rarities){
+  const card=byId.get(r.id)
+  if(!card||card.source_uid!==r.uid||(rarity.get(r.id)||[]).length)continue
+  plan.set(r.id,['rarity:'+r.rarity])
+ }
+ return plan
+}
 export function loadDuplicatePairs(file=new URL('../data/doppioni-verificati.csv.gz',import.meta.url)){
  const [head,...lines]=gunzipSync(readFileSync(file)).toString('utf8').trim().split('\n')
  const cols=head.split(','),d=cols.indexOf('dup'),k=cols.indexOf('keep'),du=cols.indexOf('dup_uid'),ku=cols.indexOf('keep_uid')
@@ -70,26 +85,31 @@ export function finishEntry(card,{tags,provider,from}){
   source_payload:{provider:'finish-'+provider,metadata_scope:'finish-only',from},search_text:`${card.nome||''} ${card.sigla} ${tags.join(' ')}`.toLowerCase()}
 }
 
-export async function runFinishTags({db,tcgdex=loadTcgdexFinishes(),pairs=loadDuplicatePairs(),dryRun=false,log=console.log}){
+export async function runFinishTags({db,tcgdex=loadTcgdexFinishes(),pairs=loadDuplicatePairs(),rarities=loadTcgdexRarities(),dryRun=false,log=console.log}){
  const cards=await loadAll(()=>db.from('cards').select('id,source_uid,nome,sigla,lingua'),{key:'id'})
  const entries=await loadAll(()=>db.from('catalog_search_entries').select('entry_key,card_id,tags'),{key:'entry_key'})
- const own=new Map(),rarity=new Map(),existing=new Map()
+ const own=new Map(),rarity=new Map(),existing=new Map(),existingRarity=new Map()
  for(const e of entries){
   if(e.entry_key.startsWith('finish:')){existing.set(e.card_id,e);continue}
+  if(e.entry_key.startsWith('rarity-src:')){existingRarity.set(e.card_id,e);continue}
   const f=(e.tags||[]).filter(isFinish),r=(e.tags||[]).filter(t=>t.startsWith('rarity:'))
   if(f.length)own.set(e.card_id,[...(own.get(e.card_id)||[]),...f])
   if(r.length)rarity.set(e.card_id,[...(rarity.get(e.card_id)||[]),...r])
  }
+ // Rarities first: the Asian finish rule uses them too.
+ const rarityPlan=planRarity({cards,rarity,rarities})
+ for(const [id,tags] of rarityPlan)rarity.set(id,tags)
  const {plan,stats}=planFinish({cards,own,rarity,tcgdex,pairs})
  const byId=new Map(cards.map(c=>[c.id,c]))
  const write=[...plan].filter(([id,p])=>(existing.get(id)?.tags||[]).join('|')!==p.tags.join('|')).map(([id,p])=>finishEntry(byId.get(id),p))
- const stale=[...existing.keys()].filter(id=>!plan.has(id))
- const summary={...stats,to_write:write.length,stale:stale.length,dry_run:dryRun}
+ for(const [id,tags] of rarityPlan)if((existingRarity.get(id)?.tags||[]).join('|')!==tags.join('|'))write.push({...finishEntry(byId.get(id),{tags,provider:'tcgdex',from:'rarity'}),entry_key:`rarity-src:${id}`,label:'Rarità della carta secondo TCGdex',source_payload:{provider:'rarity-tcgdex',metadata_scope:'rarity-only'}})
+ const stale=[...existing.keys()].filter(id=>!plan.has(id)).map(id=>`finish:${id}`).concat([...existingRarity.keys()].filter(id=>!rarityPlan.has(id)).map(id=>`rarity-src:${id}`))
+ const summary={...stats,rarity:rarityPlan.size,to_write:write.length,stale:stale.length,dry_run:dryRun}
  if(!dryRun){
   for(let i=0;i<write.length;i+=500){const part=write.slice(i,i+500);await retry(async()=>{const {error}=await db.from('catalog_search_entries').upsert(part,{onConflict:'entry_key'});if(error)throw Error(error.message)})}
-  for(let i=0;i<stale.length;i+=200){const part=stale.slice(i,i+200).map(id=>`finish:${id}`);await retry(async()=>{const {error}=await db.from('catalog_search_entries').delete().in('entry_key',part);if(error)throw Error(error.message)})}
+  for(let i=0;i<stale.length;i+=200){const part=stale.slice(i,i+200);await retry(async()=>{const {error}=await db.from('catalog_search_entries').delete().in('entry_key',part);if(error)throw Error(error.message)})}
  }
- await log(`Finitura: ${stats.tcgdex} carte da TCGdex, ${stats.duplicates} dalla stessa carta di un'altra fonte, ${stats.rule} dedotte da rarità ed epoca (set asiatici da Sole e Luna) (${write.length} righe da scrivere, ${stale.length} da togliere)${dryRun?' — prova, nessuna scrittura':''}.`)
+ await log(`Rarità asiatiche da TCGdex: ${rarityPlan.size} carte. Finitura: ${stats.tcgdex} carte da TCGdex, ${stats.duplicates} dalla stessa carta di un'altra fonte, ${stats.rule} dedotte da rarità ed epoca (set asiatici da Sole e Luna) (${write.length} righe da scrivere, ${stale.length} da togliere)${dryRun?' — prova, nessuna scrittura':''}.`)
  return summary
 }
 

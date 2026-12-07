@@ -49,3 +49,18 @@ test('Asian sets from Sun & Moon on: C/U normal, R and above holo; older or unkn
  const {plan}=planFinish({cards:[{id:9,sigla:'SV2A@JP',lingua:'JP'}],own:new Map(),rarity:new Map([[9,['rarity:r']]])})
  assert.deepEqual(plan.get(9),{tags:['finish:holo'],provider:'rule',from:'rarity'})
 })
+
+test('Asian rarity from TCGdex only where the card has none, and it feeds the finish rule',async()=>{
+ const pg=new PGlite();try{
+  await pg.exec(`create table cards(id bigint primary key,source_uid text,nome text,sigla text,lingua text);
+   create table catalog_search_entries(entry_key text primary key,card_id bigint references cards(id) on delete cascade,name text,set_code text,language text,collector_number text,tags text[] default '{}',facts jsonb default '{}',source_url text,source_payload jsonb,verification text,image_url text,label text,search_text text,updated_at timestamptz default now());
+   insert into cards values(1,'asia-official:id:10','Ledyba','SV2A@ID','ID'),(2,'atlas:ja:SV2a-002','x','SV2A@JP','JP');
+   insert into catalog_search_entries(entry_key,card_id,tags) values('card:1',1,'{}'),('card:2',2,'{rarity:c}');`)
+  const db=postgresClient(pg),rarities=[{id:1,uid:'asia-official:id:10',rarity:'double-rare'},{id:2,uid:'atlas:ja:SV2a-002',rarity:'rare'}]
+  const r=await runFinishTags({db,tcgdex:[],pairs:[],rarities,log:()=>{}})
+  assert.equal(r.rarity,1)
+  const rows=Object.fromEntries((await pg.query(`select entry_key,tags from catalog_search_entries where entry_key like 'rarity-src:%' or entry_key like 'finish:%'`)).rows.map(x=>[x.entry_key,x.tags]))
+  assert.deepEqual(rows,{'rarity-src:1':['rarity:double-rare'],'finish:1':['finish:holo'],'finish:2':['finish:normal']})
+  assert.equal((await runFinishTags({db,tcgdex:[],pairs:[],rarities,log:()=>{}})).to_write,0)
+ }finally{await pg.close()}
+})
