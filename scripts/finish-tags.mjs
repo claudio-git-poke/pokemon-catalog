@@ -29,12 +29,18 @@ export function loadTcgdexRarities(file=new URL('../data/rarita-asiatiche-tcgdex
  if(!existsSync(file))return []
  return JSON.parse(gunzipSync(readFileSync(file)).toString('utf8')).cards
 }
+// Rarity read from the code printed on the photo (OCR, 8 December 2026):
+// only the codes that also passed the check on cards of known rarity.
+export function loadOcrRarities(file=new URL('../data/rarita-asiatiche-ocr.json.gz',import.meta.url)){
+ if(!existsSync(file))return []
+ return JSON.parse(gunzipSync(readFileSync(file)).toString('utf8')).cards.map(c=>({...c,via:'ocr'}))
+}
 export function planRarity({cards,rarity,rarities=[]}){
  const byId=new Map(cards.map(c=>[c.id,c])),plan=new Map()
  for(const r of rarities){
   const card=byId.get(r.id)
   if(!card||card.source_uid!==r.uid||(rarity.get(r.id)||[]).length)continue
-  plan.set(r.id,['rarity:'+r.rarity])
+  if(!plan.has(r.id))plan.set(r.id,{tags:['rarity:'+r.rarity],via:r.via||'tcgdex'})
  }
  return plan
 }
@@ -85,7 +91,7 @@ export function finishEntry(card,{tags,provider,from}){
   source_payload:{provider:'finish-'+provider,metadata_scope:'finish-only',from},search_text:`${card.nome||''} ${card.sigla} ${tags.join(' ')}`.toLowerCase()}
 }
 
-export async function runFinishTags({db,tcgdex=loadTcgdexFinishes(),pairs=loadDuplicatePairs(),rarities=loadTcgdexRarities(),dryRun=false,log=console.log}){
+export async function runFinishTags({db,tcgdex=loadTcgdexFinishes(),pairs=loadDuplicatePairs(),rarities=[...loadTcgdexRarities(),...loadOcrRarities()],dryRun=false,log=console.log}){
  const cards=await loadAll(()=>db.from('cards').select('id,source_uid,nome,sigla,lingua'),{key:'id'})
  const entries=await loadAll(()=>db.from('catalog_search_entries').select('entry_key,card_id,tags'),{key:'entry_key'})
  const own=new Map(),rarity=new Map(),existing=new Map(),existingRarity=new Map()
@@ -98,11 +104,11 @@ export async function runFinishTags({db,tcgdex=loadTcgdexFinishes(),pairs=loadDu
  }
  // Rarities first: the Asian finish rule uses them too.
  const rarityPlan=planRarity({cards,rarity,rarities})
- for(const [id,tags] of rarityPlan)rarity.set(id,tags)
+ for(const [id,p] of rarityPlan)rarity.set(id,p.tags)
  const {plan,stats}=planFinish({cards,own,rarity,tcgdex,pairs})
  const byId=new Map(cards.map(c=>[c.id,c]))
  const write=[...plan].filter(([id,p])=>(existing.get(id)?.tags||[]).join('|')!==p.tags.join('|')).map(([id,p])=>finishEntry(byId.get(id),p))
- for(const [id,tags] of rarityPlan)if((existingRarity.get(id)?.tags||[]).join('|')!==tags.join('|'))write.push({...finishEntry(byId.get(id),{tags,provider:'tcgdex',from:'rarity'}),entry_key:`rarity-src:${id}`,label:'Rarità della carta secondo TCGdex',source_payload:{provider:'rarity-tcgdex',metadata_scope:'rarity-only'}})
+ for(const [id,{tags,via}] of rarityPlan)if((existingRarity.get(id)?.tags||[]).join('|')!==tags.join('|'))write.push({...finishEntry(byId.get(id),{tags,provider:'tcgdex',from:'rarity'}),entry_key:`rarity-src:${id}`,label:via==='ocr'?'Rarità letta dalla foto':'Rarità della carta secondo TCGdex',source_payload:{provider:'rarity-'+via,metadata_scope:'rarity-only'}})
  const stale=[...existing.keys()].filter(id=>!plan.has(id)).map(id=>`finish:${id}`).concat([...existingRarity.keys()].filter(id=>!rarityPlan.has(id)).map(id=>`rarity-src:${id}`))
  const summary={...stats,rarity:rarityPlan.size,to_write:write.length,stale:stale.length,dry_run:dryRun}
  if(!dryRun){

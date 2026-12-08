@@ -64,3 +64,11 @@ test('Asian rarity from TCGdex only where the card has none, and it feeds the fi
   assert.equal((await runFinishTags({db,tcgdex:[],pairs:[],rarities,log:()=>{}})).to_write,0)
  }finally{await pg.close()}
 })
+
+test('rarity read from the photo is used like TCGdex, TCGdex first',async()=>{
+ const {planRarity,loadOcrRarities}=await import('../scripts/finish-tags.mjs')
+ const cards=[{id:1,source_uid:'u1'},{id:2,source_uid:'u2'}]
+ const plan=planRarity({cards,rarity:new Map(),rarities:[{id:1,uid:'u1',rarity:'rr'},{id:1,uid:'u1',rarity:'sr',via:'ocr'},{id:2,uid:'u2',rarity:'chr',via:'ocr'}]})
+ assert.deepEqual([...plan],[[1,{tags:['rarity:rr'],via:'tcgdex'}],[2,{tags:['rarity:chr'],via:'ocr'}]])
+ assert.ok(loadOcrRarities().length>300)
+})
