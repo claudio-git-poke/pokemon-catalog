@@ -1,0 +1,115 @@
+# Ricarica completa (decisione del 10 dicembre 2026): invece di pubblicare a
+# quota centinaia di migliaia di modifiche già pronte, costruisce l'intero
+# catalogo come file (Turso + archivi ancora da pubblicare) e, solo con la
+# conferma, cancella il database e ricarica il file con lo stesso nome.
+# Senza conferma: costruzione e verifica, nessuna scrittura su Turso.
+name: Ricarica completa del catalogo su Turso
+on:
+  workflow_dispatch:
+    inputs:
+      conferma:
+        description: 'Per sostituire davvero: scrivere il nome del database (pokemon-catalog-2). Vuoto = solo prova.'
+        type: string
+        default: ''
+      solo_caricamento:
+        description: 'Riprendere solo il caricamento con il file salvato da un giro precedente (dopo un errore al passo 4)'
+        type: boolean
+        default: false
+permissions:
+  contents: read
+# Stesso gruppo del worker: nessun giro del worker durante la ricarica.
+concurrency:
+  group: turso-catalog-worker
+  cancel-in-progress: false
+jobs:
+  reload:
+    runs-on: ubuntu-latest
+    timeout-minutes: 355
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+      TURSO_ORGANIZATION: ${{ secrets.TURSO_ORGANIZATION }}
+      TURSO_DATABASE_NAME: pokemon-catalog-2
+      WORKER_PG_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+      CATALOG_FILE: /tmp/pokemon-catalog.db
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Segreti locali dell'esecuzione
+        if: ${{ !inputs.solo_caricamento }}
+        run: |
+          JWT_SECRET=$(openssl rand -hex 32); PASSWORD=$(openssl rand -hex 16)
+          echo "::add-mask::$JWT_SECRET"; echo "::add-mask::$PASSWORD"
+          echo "WORKER_JWT_SECRET=$JWT_SECRET" >> "$GITHUB_ENV"
+          echo "WORKER_AUTHENTICATOR_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+      - name: 1 · Ripristina il catalogo da Turso
+        if: ${{ !inputs.solo_caricamento }}
+        run: node scripts/full-reload-restore.mjs
+      - name: Avvia PostgREST locale
+        if: ${{ !inputs.solo_caricamento }}
+        run: |
+          for i in 1 2 3 4 5 6; do docker pull -q postgrest/postgrest:v12.2.8 && break; echo "Download di PostgREST non riuscito, nuovo tentativo"; sleep $((i*15)); done
+          docker run -d --name postgrest --network host \
+            -e PGRST_DB_URI="postgres://authenticator:${WORKER_AUTHENTICATOR_PASSWORD}@127.0.0.1:5432/postgres" \
+            -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon -e PGRST_DB_MAX_ROWS=1000 \
+            -e PGRST_JWT_SECRET="$WORKER_JWT_SECRET" -e PGRST_SERVER_PORT=3000 postgrest/postgrest:v12.2.8
+          nohup node scripts/rest-prefix-proxy.mjs > /tmp/rest-proxy.log 2>&1 &
+          KEY=$(node -e "import('./scripts/turso-worker-runtime.mjs').then(m=>process.stdout.write(m.signServiceRoleToken(process.env.WORKER_JWT_SECRET)))")
+          echo "::add-mask::$KEY"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$KEY" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321" >> "$GITHUB_ENV"
+          for i in $(seq 1 30); do
+            CODE=$(curl -s -o /tmp/rest-check.json -w '%{http_code}' -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "http://127.0.0.1:54321/rest/v1/catalog_releases?select=code&limit=1" || true)
+            if [ "$CODE" = "200" ]; then echo "PostgREST pronto"; exit 0; fi
+            echo "PostgREST non ancora pronto: HTTP $CODE"; sleep 2
+          done
+          docker logs postgrest | tail -40; exit 1
+      - name: 2 · Costruisce il file del catalogo
+        if: ${{ !inputs.solo_caricamento }}
+        run: node scripts/build-turso-file.mjs
+        env:
+          UPLOAD: 'false'
+          LOCAL_SOURCE: 'true'
+          KEEP_FILE: 'true'
+          BUILD_MINUTES: '240'
+      - name: 3 · Applica al file gli archivi non ancora pubblicati
+        if: ${{ !inputs.solo_caricamento }}
+        run: node scripts/full-reload-apply.mjs
+      # Il file resta salvato (cache privata del repository, non un allegato
+      # pubblico: contiene la cronologia delle modifiche manuali) per poter
+      # riprendere il caricamento se il passo 4 si interrompe.
+      - name: Salva il file costruito
+        if: ${{ !inputs.solo_caricamento }}
+        uses: actions/cache/save@v4
+        with:
+          path: /tmp/pokemon-catalog.db
+          key: turso-full-reload-${{ github.run_id }}
+      - name: File salvato da un giro precedente
+        if: inputs.solo_caricamento
+        uses: actions/cache/restore@v4
+        with:
+          path: /tmp/pokemon-catalog.db
+          key: turso-full-reload-none
+          restore-keys: turso-full-reload-
+          fail-on-cache-miss: true
+      - name: 4 · Cancella il database e carica il file (solo con conferma)
+        if: inputs.conferma != ''
+        run: node scripts/full-reload-switch.mjs
+        env:
+          CONFIRM: ${{ inputs.conferma }}
+      - name: Diagnostica PostgREST
+        if: failure()
+        run: docker logs postgrest 2>&1 | tail -60; cat /tmp/rest-proxy.log
