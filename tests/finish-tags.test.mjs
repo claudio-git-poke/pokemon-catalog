@@ -72,3 +72,11 @@ test('rarity read from the photo is used like TCGdex, TCGdex first',async()=>{
  assert.deepEqual([...plan],[[1,{tags:['rarity:rr'],via:'tcgdex'}],[2,{tags:['rarity:chr'],via:'ocr'}]])
  assert.ok(loadOcrRarities().length>300)
 })
+
+test('card type deduced from the name only where the card has none',async()=>{
+ const {planCardType,loadNameCardTypes}=await import('../scripts/finish-tags.mjs')
+ const cards=[{id:1,source_uid:'pokumon:1'},{id:2,source_uid:'pkmncards:2'},{id:3,source_uid:'x'}]
+ const plan=planCardType({cards,cardType:new Map([[2,['x']]]),inferred:[{id:1,uid:'pokumon:1',card_type:'item',via:'nome'},{id:2,uid:'pkmncards:2',card_type:'pokemon',via:'specie'},{id:3,uid:'other',card_type:'supporter',via:'nome'}]})
+ assert.deepEqual([...plan],[[1,{tags:['card-type:item'],via:'nome'}]])
+ assert.ok(loadNameCardTypes().length>10000)
+})
