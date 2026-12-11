@@ -38,12 +38,17 @@ try{
  else{await platform.deleteDatabase(name);log({phase:'deleted',database:name})}
  for(let i=0;i<30&&(await platform.databases()).some(d=>d.Name===name);i++)await sleep(10000)
  const group=await ensureGroup(platform,log)
+ await sleep(20000)
  let database
  for(let i=0;i<12&&!database;i++){try{database=await platform.createUploadDatabase(name,group)}catch(error){log({phase:'create-retry',error:safeTursoError(error).slice(0,120)});await sleep(15000)}}
  if(!database)throw Error('Creazione del database non riuscita: il file è ancora in questo giro, rilanciare solo il caricamento.')
  const jwt=await platform.databaseToken(name)
  log({phase:'uploading',database:name,hostname:database.Hostname,bytes:size})
- await uploadDatabaseFile({hostname:database.Hostname,jwt,body:Readable.toWeb(createReadStream(file)),size})
+ // A database just created may not be routed yet (HTTP 503 "route changed"): wait and retry.
+ for(let attempt=1;;attempt++){
+  try{await uploadDatabaseFile({hostname:database.Hostname,jwt,body:Readable.toWeb(createReadStream(file)),size});break}
+  catch(error){if(attempt>=12||!/HTTP (502|503|504)/.test(error.message))throw error;log({phase:'upload-retry',attempt,error:error.message.slice(0,120)});await sleep(30000)}
+ }
  const {createClient}=await import('@libsql/client/web')
  const remote=createClient({url:'libsql://'+database.Hostname,authToken:jwt})
  let got
