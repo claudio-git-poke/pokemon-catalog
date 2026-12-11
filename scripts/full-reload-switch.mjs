@@ -29,6 +29,9 @@ try{
  const expected=await counts(local);local.checkpoint();local.close()
  const size=(await stat(file)).size
  log({phase:'file-checked',bytes:size,tables:Object.keys(expected).length,cards:expected._copy_cards})
+ // Free plan: 5 GiB. Checked before deleting anything.
+ const limit=Number(process.env.TURSO_STORAGE_LIMIT_BYTES||5*1024**3)*0.97
+ if(size>limit)throw Error(`File di ${(size/1024**3).toFixed(2)} GiB: troppo grande per lo spazio gratuito di Turso. Database non toccato.`)
  const platform=createPlatform(platformConfiguration())
  log({phase:'usage-before',...await platform.usage()})
  if(!(await platform.databases()).some(d=>d.Name===name))log({phase:'already-deleted',database:name})
