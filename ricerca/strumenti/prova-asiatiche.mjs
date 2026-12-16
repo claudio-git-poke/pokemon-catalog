@@ -56,7 +56,7 @@ try {
     dopo = String(r.rows[r.rows.length - 1].entry_key)
   }
   const esiti = {unica: 0, piu_versioni: 0, lingua_non_in_bindex: 0, espansione_non_in_bindex: 0, numero_non_in_bindex: 0, senza_numero: 0}
-  const perSet = new Map(), esempi = []
+  const perSet = new Map(), esempi = [], lingueFuori = new Map()
   for (let i = 0; i < chiavi.length; i += 400) {
     const parte = chiavi.slice(i, i + 400)
     const r = await client.execute({sql: `SELECT entry_key, name, set_code, language, collector_number FROM catalog_search_entries WHERE entry_key IN (${parte.map(() => '?').join(',')})`, args: parte})
@@ -64,10 +64,12 @@ try {
       const lingua = LINGUA[String(e.language || '').toUpperCase()]
       const n = numero(e.collector_number)
       let esito
-      if (!lingua) esito = 'lingua_non_in_bindex'
+      if (!lingua) { esito = 'lingua_non_in_bindex'; lingueFuori.set(String(e.language), (lingueFuori.get(String(e.language)) || 0) + 1) }
       else if (!n) esito = 'senza_numero'
       else {
-        const codici = [...(alias.get(String(e.set_code || '').toUpperCase()) || [String(e.set_code || '').toUpperCase()])]
+        // nel catalogo il codice delle asiatiche ha già la lingua ("SV4A@JP"): la tolgo
+        const base = String(e.set_code || '').toUpperCase().split('@')[0]
+        const codici = [...new Set([base, ...(alias.get(base) || [])])]
         const conSet = codici.filter(c => setBindex.has(c + '|' + lingua))
         if (!conSet.length) esito = 'espansione_non_in_bindex'
         else {
@@ -87,6 +89,9 @@ try {
   ;[...perSet].filter(([k]) => k.endsWith('·unica')).sort((a, b) => b[1] - a[1]).slice(0, 25).forEach(([k, v]) => console.log('  ' + k + ': ' + v))
   console.log('\nespansioni più grandi che Bindex non ha:')
   ;[...perSet].filter(([k]) => k.endsWith('·espansione_non_in_bindex')).sort((a, b) => b[1] - a[1]).slice(0, 15).forEach(([k, v]) => console.log('  ' + k + ': ' + v))
+  console.log('\nlingue che Bindex non ha:', JSON.stringify(Object.fromEntries(lingueFuori)))
+  console.log('\nespansioni con più versioni per lo stesso numero:')
+  ;[...perSet].filter(([k]) => k.endsWith('·piu_versioni')).sort((a, b) => b[1] - a[1]).slice(0, 10).forEach(([k, v]) => console.log('  ' + k + ': ' + v))
   console.log('\nesempi di collegamenti:'); esempi.forEach(x => console.log('  ' + x))
 } catch (error) { console.error(safeTursoError(error)); uscita = 1 }
 finally { client?.close(); process.exitCode = uscita }
