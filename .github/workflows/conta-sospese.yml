@@ -3,6 +3,10 @@ name: Conta le stampe in sospeso per Bindex (sola lettura)
 # Token Turso di sola lettura, nessuna scrittura. Si lancia solo a mano.
 on:
   workflow_dispatch:
+    inputs:
+      cosa:
+        description: 'conteggio per motivo (conta) o prova sulle asiatiche (asiatiche)'
+        default: conta
 permissions:
   contents: read
 jobs:
@@ -22,4 +26,11 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci --ignore-scripts --no-audit --no-fund
-      - run: node ricerca/strumenti/conta-sospese.mjs
+      - if: inputs.cosa != 'asiatiche'
+        run: node ricerca/strumenti/conta-sospese.mjs
+      # prova sulle asiatiche: legge anche le righe asiatiche di Bindex con la sua chiave pubblica
+      # (la stessa del sito, non è un segreto)
+      - if: inputs.cosa == 'asiatiche'
+        run: node ricerca/strumenti/prova-asiatiche.mjs
+        env:
+          BINDEX_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhwZmlicnpzZmZ1cmRseXB4bnJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczOTU0MzYsImV4cCI6MjEwMjk3MTQzNn0.k5eELxNA3HkWdslxoqIL_IR8qFZ1W0j_IWZugE2GVCg
