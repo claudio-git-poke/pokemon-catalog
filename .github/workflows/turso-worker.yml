@@ -28,7 +28,8 @@ on:
         type: string
         default: '60'
 permissions:
-  contents: read
+  # write: solo per pubblicare i file di ricerca nella release "ricerca-dati" (16/12/2026)
+  contents: write
   actions: read
 concurrency:
   group: turso-catalog-worker
@@ -305,6 +306,17 @@ jobs:
           READ_BUDGET: ${{ steps.budget.outputs.reads }}
           MAX_READS_PER_ROW: '500'
           PUBLISH_MINUTES: '45'
+      # File di ricerca per Bindex e ricercaDB (16/12/2026): preparati dalla copia del catalogo
+      # già ricaricata in questo turno, quindi nessuna lettura in più su Turso. Solo nei turni di
+      # lavoro pubblicati; un errore qui non ferma il worker.
+      - name: File di ricerca per Bindex
+        if: success() && steps.prepare.outputs.mode == 'work' && (github.event_name == 'schedule' || inputs.publish)
+        continue-on-error: true
+        timeout-minutes: 30
+        run: bash ricerca/strumenti/pubblica-file-ricerca.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
       - name: Diagnostica PostgREST
         if: failure() && steps.prepare.outputs.mode == 'work'
         run: docker logs postgrest 2>&1 | tail -60; cat /tmp/rest-proxy.log
