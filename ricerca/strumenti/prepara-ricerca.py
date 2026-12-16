@@ -275,6 +275,33 @@ def read_pages(table, select, order, extra=None):
         after = page[-1][order]
 
 
+SPECIAL_TAG = re.compile(r"^(family|stamp|pattern|deck|event):")
+ONCE = ("name", "set_code", "set_name", "collector_number", "denominator", "rarity", "cardmarket_url", "cardmarket_id", "cards")
+
+
+def compact(rows):
+    """Toglie quello che la pagina non usa o legge solo dalla prima voce di una carta (nome, espansione,
+    numero, rarità, link, foto della scheda: la pagina prende il primo valore trovato)."""
+    out, seen = [], set()
+    for r in rows:
+        r = dict(r)
+        r.pop("release_code", None)
+        tags = [t for t in r.pop("tags", []) if SPECIAL_TAG.search(t)]
+        if tags:
+            r["tags"] = tags
+        if r.get("verification") == "catalog":
+            r.pop("label", None)
+        r.pop("verification", None)
+        for k in ONCE:
+            if k in r:
+                if k in seen:
+                    del r[k]
+                else:
+                    seen.add(k)
+        out.append(r)
+    return out
+
+
 def read_catalog():
     cards = {}
     after, pages, rows = "", 0, 0
@@ -460,7 +487,7 @@ def write_outputs(out, header, cols, cards, links, symbols):
                 t = links.get(r["entry_key"])
                 if t:
                     r["bx"] = t
-            shard[str(cid)] = rows
+            shard[str(cid)] = compact(rows)
     biggest = 0
     for s, content in shards.items():
         data = json.dumps(content, ensure_ascii=False, separators=(",", ":")).encode("utf-8")
