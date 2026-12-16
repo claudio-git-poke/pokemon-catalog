@@ -16,6 +16,9 @@ il catalogo, non più ricercaDB leggendo da Turso.
     Bindex `bx` = `SIGLA|NUMERO|VARIANTE` (da `catalog_export_links`). La pagina scarica solo i
     pezzi delle carte che mostra;
   - `simboli-catalogo.json`: simboli di `catalog_visual_assets` per i menu;
+  - `bindex-copia.json` (dal 16/12, fase 5): `set_espansioni` e `set_carte` del contratto bindex-v1,
+    le stesse righe di `/api/bindex/changes`. Bindex le pubblica col suo sito e il suo database le
+    confronta e copia da lì: nessuna lettura su Turso e nessuna chiave da dare a GitHub;
   - `versione.json`.
 - **Prova a mano:** workflow `file-ricerca.yml`. Ricarica il catalogo con un token di sola lettura
   (5-6 milioni di letture, nessuna scrittura) e pubblica i file. Da usare solo per prove.

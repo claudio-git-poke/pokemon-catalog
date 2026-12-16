@@ -9,6 +9,9 @@ Scrive nella cartella di uscita:
                          catalogo delle sue carte: foto, link Cardmarket, rarità, terna Bindex...
                          La pagina scarica solo i pezzi delle carte che mostra.
   simboli-catalogo.json  simboli dell'archivio catalog_visual_assets usati dai menu
+  bindex-copia.json      (dal 16/12, fase 5) le tabelle pubblicate per Bindex (set_espansioni e
+                         set_carte del contratto bindex-v1): Bindex le confronta e le copia senza
+                         leggere da Turso
   versione.json          data e conteggi
 Variabili: RICERCA_API (base REST, es. http://127.0.0.1:54321/rest/v1), RICERCA_KEY.
 
@@ -302,6 +305,34 @@ def compact(rows):
     return out
 
 
+def read_offset(table, select, order):
+    """Tutte le righe di una tabella con chiave composta, a pagine di 1000 (offset)."""
+    out = []
+    while True:
+        q = {"select": select, "order": order, "limit": "1000", "offset": str(len(out))}
+        url = BASE + "/" + table + "?" + urllib.parse.urlencode(q)
+        for attempt in range(6):
+            try:
+                with urllib.request.urlopen(urllib.request.Request(url, headers=HEADERS), timeout=90) as r:
+                    page = json.loads(r.read())
+                break
+            except Exception:
+                if attempt == 5:
+                    raise
+                time.sleep(5 * (attempt + 1))
+        out += page
+        if len(page) < 1000:
+            return out
+
+
+def read_bindex_copy():
+    """Le due tabelle del contratto bindex-v1 (vedi BINDEX.md), così come le pubblica /api/bindex."""
+    sets = read_offset("set_espansioni", "sigla,tcgdex_id,nome,carte_base,carte_totali,data_uscita,lingua,aggiornato_il", "sigla")
+    carte = read_offset("set_carte", "sigla,numero,variante,nome,rarita,codice,cardmarket_id,cardmarket_url,immagine,tag,aggiornato_il,eliminata",
+                        "sigla,numero,variante")
+    return {"contract": "bindex-v1", "set_espansioni": sets, "set_carte": carte}
+
+
 def read_catalog():
     cards = {}
     after, pages, rows = "", 0, 0
@@ -514,8 +545,15 @@ def main(out):
                           "kind": "in.(promo_stamp,rarity,energy,retailer_reference)"})
     for s in symbols:
         s.pop("asset_key", None)
+    copia = read_bindex_copy()
     header, cols = build(cards, rows, sources)
     write_outputs(out, header, cols, cards, links, symbols)
+    copia["generated"] = header["generated"]
+    if len(copia["set_carte"]) < minimum // 10:
+        print("Copia per Bindex non scritta: solo", len(copia["set_carte"]), "carte")
+    else:
+        (Path(out) / "bindex-copia.json").write_text(json.dumps(copia, ensure_ascii=False, separators=(",", ":")), encoding="utf-8")
+        print(json.dumps({"bindex_copia": {"set_espansioni": len(copia["set_espansioni"]), "set_carte": len(copia["set_carte"])}}))
 
 
 if __name__ == "__main__":
