@@ -1,0 +1,25 @@
+name: Conta le stampe in sospeso per Bindex (sola lettura)
+# Fase 5 (17/12/2026): conteggi di catalog_export_pending per motivo, lingua ed espansione.
+# Token Turso di sola lettura, nessuna scrittura. Si lancia solo a mano.
+on:
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  conta:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    env:
+      TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+      TURSO_ORGANIZATION: ${{ secrets.TURSO_ORGANIZATION }}
+      TURSO_DATABASE_NAME: pokemon-catalog-2
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - run: node ricerca/strumenti/conta-sospese.mjs
