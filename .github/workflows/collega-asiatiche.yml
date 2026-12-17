@@ -3,13 +3,15 @@ name: Collega le stampe asiatiche a Bindex (a mano)
 # prova   = ricarica in SOLA LETTURA e conta cosa collegherebbe (circa 5-6 milioni di letture, 0 scritture)
 # collega = ricarica, collega con la regola di scripts/bindex-identity.mjs, pubblica su Turso solo
 #           le differenze (al massimo 200.000 scritture stimate) e rifà i file di ricerca.
+# riprendi = (17/12) finisce di pubblicare un giro del worker rimasto a metà (al massimo 1.200.000
+#           scritture stimate), senza ricaricare il catalogo. Va lanciato prima di "collega".
 # Parte solo se, sommando il massimo che può spendere, Turso resta sotto il 90% del mese.
 on:
   workflow_dispatch:
     inputs:
       modo:
         type: choice
-        options: ['prova','collega']
+        options: ['prova','collega','riprendi']
         default: 'prova'
 permissions:
   contents: write
@@ -20,7 +22,7 @@ concurrency:
 jobs:
   collega:
     runs-on: ubuntu-latest
-    timeout-minutes: 180
+    timeout-minutes: 300
     services:
       postgres:
         image: postgres:17
@@ -49,25 +51,25 @@ jobs:
         id: quota
         run: node ricerca/strumenti/controlla-quota.mjs
         env:
-          SCRITTURE: ${{ inputs.modo == 'collega' && env.MASSIMO_SCRITTURE || '0' }}
+          SCRITTURE: ${{ inputs.modo == 'riprendi' && '1200000' || inputs.modo == 'collega' && env.MASSIMO_SCRITTURE || '0' }}
           LETTURE: ${{ env.MASSIMO_LETTURE }}
       - name: Segreti locali
-        if: steps.quota.outputs.ok == 'true'
+        if: steps.quota.outputs.ok == 'true' && inputs.modo != 'riprendi'
         run: |
           JWT_SECRET=$(openssl rand -hex 32); PASSWORD=$(openssl rand -hex 16)
           echo "::add-mask::$JWT_SECRET"; echo "::add-mask::$PASSWORD"
           echo "WORKER_JWT_SECRET=$JWT_SECRET" >> "$GITHUB_ENV"
           echo "WORKER_AUTHENTICATOR_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
       - name: Protezioni di Turso aggiornate
-        if: steps.quota.outputs.ok == 'true' && inputs.modo == 'collega'
+        if: steps.quota.outputs.ok == 'true' && inputs.modo != 'prova'
         run: node --experimental-strip-types scripts/turso-upgrade-guards.mjs
       - name: Ripristina il catalogo
-        if: steps.quota.outputs.ok == 'true'
+        if: steps.quota.outputs.ok == 'true' && inputs.modo != 'riprendi'
         run: node ricerca/strumenti/ripristino-collega.mjs
         env:
           ACCESSO: ${{ inputs.modo == 'collega' && 'scrittura' || 'lettura' }}
       - name: Avvia PostgREST locale
-        if: steps.quota.outputs.ok == 'true'
+        if: steps.quota.outputs.ok == 'true' && inputs.modo != 'riprendi'
         run: |
           for i in 1 2 3 4 5 6; do docker pull -q postgrest/postgrest:v12.2.8 && break; sleep $((i*15)); done
           docker run -d --name postgrest --network host \
@@ -86,10 +88,20 @@ jobs:
           done
           docker logs postgrest | tail -40; exit 1
       - name: Collega le asiatiche
-        if: steps.quota.outputs.ok == 'true'
+        if: steps.quota.outputs.ok == 'true' && inputs.modo != 'riprendi'
         run: node --experimental-strip-types ricerca/strumenti/collega-asiatiche.mjs
         env:
           MODO: ${{ inputs.modo }}
+      - name: Finisci la pubblicazione rimasta a metà
+        if: steps.quota.outputs.ok == 'true' && inputs.modo == 'riprendi'
+        run: node scripts/turso-worker-finish.mjs
+        env:
+          WORKER_MODE: resume
+          WORKER_PUBLISH: 'true'
+          WRITE_BUDGET: '1200000'
+          READ_BUDGET: '8000000'
+          MAX_READS_PER_ROW: '500'
+          PUBLISH_MINUTES: '240'
       - name: Pubblica le differenze su Turso
         if: steps.quota.outputs.ok == 'true' && inputs.modo == 'collega'
         run: node scripts/turso-worker-finish.mjs
