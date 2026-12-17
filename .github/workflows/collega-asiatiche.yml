@@ -5,13 +5,15 @@ name: Collega le stampe asiatiche a Bindex (a mano)
 #           le differenze (al massimo 200.000 scritture stimate) e rifà i file di ricerca.
 # riprendi = (17/12) finisce di pubblicare un giro del worker rimasto a metà (al massimo 1.200.000
 #           scritture stimate), senza ricaricare il catalogo. Va lanciato prima di "collega".
+# importa = (17/12) porta nel catalogo le espansioni che Bindex ha e il catalogo no (importa-da-bindex.mjs),
+#           poi collega le asiatiche come "collega" e pubblica (stesso tetto di scritture).
 # Parte solo se, sommando il massimo che può spendere, Turso resta sotto il 90% del mese.
 on:
   workflow_dispatch:
     inputs:
       modo:
         type: choice
-        options: ['prova','collega','riprendi']
+        options: ['prova','collega','riprendi','importa']
         default: 'prova'
 permissions:
   contents: write
@@ -51,7 +53,7 @@ jobs:
         id: quota
         run: node ricerca/strumenti/controlla-quota.mjs
         env:
-          SCRITTURE: ${{ inputs.modo == 'riprendi' && '1200000' || inputs.modo == 'collega' && env.MASSIMO_SCRITTURE || '0' }}
+          SCRITTURE: ${{ inputs.modo == 'riprendi' && '1200000' || (inputs.modo == 'collega' || inputs.modo == 'importa') && env.MASSIMO_SCRITTURE || '0' }}
           LETTURE: ${{ env.MASSIMO_LETTURE }}
       - name: Segreti locali
         if: steps.quota.outputs.ok == 'true' && inputs.modo != 'riprendi'
@@ -67,7 +69,7 @@ jobs:
         if: steps.quota.outputs.ok == 'true' && inputs.modo != 'riprendi'
         run: node ricerca/strumenti/ripristino-collega.mjs
         env:
-          ACCESSO: ${{ inputs.modo == 'collega' && 'scrittura' || 'lettura' }}
+          ACCESSO: ${{ (inputs.modo == 'collega' || inputs.modo == 'importa') && 'scrittura' || 'lettura' }}
       - name: Avvia PostgREST locale
         if: steps.quota.outputs.ok == 'true' && inputs.modo != 'riprendi'
         run: |
@@ -87,11 +89,17 @@ jobs:
             sleep 2
           done
           docker logs postgrest | tail -40; exit 1
+      - name: Espansioni nuove da Bindex
+        if: steps.quota.outputs.ok == 'true' && inputs.modo != 'riprendi'
+        run: node --experimental-strip-types ricerca/strumenti/importa-da-bindex.mjs
+        env:
+          MODO: ${{ inputs.modo == 'importa' && 'importa' || 'prova' }}
+          BINDEX_ANON_KEY: eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9.eyJpc3MiOiJzdXBhYmFzZSIsInJlZiI6InhwZmlicnpzZmZ1cmRseXB4bnJ3Iiwicm9sZSI6ImFub24iLCJpYXQiOjE3ODczOTU0MzYsImV4cCI6MjEwMjk3MTQzNn0.k5eELxNA3HkWdslxoqIL_IR8qFZ1W0j_IWZugE2GVCg
       - name: Collega le asiatiche
         if: steps.quota.outputs.ok == 'true' && inputs.modo != 'riprendi'
         run: node --experimental-strip-types ricerca/strumenti/collega-asiatiche.mjs
         env:
-          MODO: ${{ inputs.modo }}
+          MODO: ${{ inputs.modo == 'importa' && 'collega' || inputs.modo }}
       - name: Finisci la pubblicazione rimasta a metà
         if: steps.quota.outputs.ok == 'true' && inputs.modo == 'riprendi'
         run: node scripts/turso-worker-finish.mjs
@@ -103,7 +111,7 @@ jobs:
           MAX_READS_PER_ROW: '500'
           PUBLISH_MINUTES: '240'
       - name: Pubblica le differenze su Turso
-        if: steps.quota.outputs.ok == 'true' && inputs.modo == 'collega'
+        if: steps.quota.outputs.ok == 'true' && (inputs.modo == 'collega' || inputs.modo == 'importa')
         run: node scripts/turso-worker-finish.mjs
         env:
           WORKER_MODE: work
@@ -113,7 +121,7 @@ jobs:
           MAX_READS_PER_ROW: '500'
           PUBLISH_MINUTES: '45'
       - name: File di ricerca per Bindex
-        if: success() && steps.quota.outputs.ok == 'true' && inputs.modo == 'collega'
+        if: success() && steps.quota.outputs.ok == 'true' && (inputs.modo == 'collega' || inputs.modo == 'importa')
         continue-on-error: true
         timeout-minutes: 30
         run: bash ricerca/strumenti/pubblica-file-ricerca.sh
