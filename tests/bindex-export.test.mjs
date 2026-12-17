@@ -96,3 +96,19 @@ test('a shared product identifier cannot collapse a reverse printing into a norm
  assert.equal(resolvePublication(e,card,sets,ref).reason,'product_variant_identity_conflict')
  assert.equal(resolvePublication({...e,source_payload:{...e.source_payload,variant:{type:'normal',thirdParty:{cardmarket:100}}}},card,sets,ref).row.variante,'normale')
 })
+test('Asian printings link by set, language and printed number only when unique and consistent',()=>{
+ const sets=[{sigla:'S8B@JP',lingua:'JP'},{sigla:'S8B@KOR',lingua:'KOR'}]
+ const ref=[{sigla:'S8B@JP',numero:280,variante:'normale',codice:'S8B 280',cardmarket_id:5000},{sigla:'S8B@JP',numero:3,variante:'normale',codice:'S8B 001'},{sigla:'S8B@JP',numero:4,variante:'normale',codice:'S8B 002'},{sigla:'S8B@JP',numero:5,variante:'normale',codice:'S8B 002'}]
+ const e={tags:['finish:holo'],language:'JP',set_code:'S8B@JP',collector_number:'280',source_payload:{}}
+ const r=resolvePublication(e,{},sets,ref);assert.equal(r.row.numero,280);assert.equal(r.method,'asian_set+language+printed_number')
+ assert.equal(resolvePublication({...e,collector_number:'001'},{},sets,ref).row.numero,3)
+ assert.equal(resolvePublication({...e,collector_number:'002'},{},sets,ref).reason,'asian_printed_number_ambiguous')
+ assert.equal(resolvePublication({...e,collector_number:'999'},{},sets,ref).reason,'asian_printed_number_not_in_bindex')
+ assert.equal(resolvePublication({...e,language:'KO'},{},sets,ref).reason,'asian_printed_number_not_in_bindex')
+ assert.equal(resolvePublication({...e,set_code:'SV4A@JP'},{},sets,ref).reason,'asian_set_not_in_bindex')
+ assert.equal(resolvePublication({...e,language:'ID'},{},sets,ref).reason,'asian_ordinal_requires_verified_page')
+ assert.equal(resolvePublication({...e,tags:['pattern:masterball']},{},sets,ref).reason,'asian_variant_requires_verified_page')
+ assert.equal(resolvePublication({...e,tags:['finish:reverse']},{},sets,ref).reason,'asian_variant_requires_verified_page')
+ assert.equal(resolvePublication({...e,source_payload:{variant:{thirdParty:{cardmarket:6000}}}},{},sets,ref).reason,'product_identity_conflict')
+ assert.equal(resolvePublication({...e,collector_number:'001',source_payload:{variant:{thirdParty:{cardmarket:5000}}}},{},sets,ref).reason,'product_namespace_requires_review')
+})

@@ -1,0 +1,110 @@
+name: Collega le stampe asiatiche a Bindex (a mano)
+# Fase 5 (17/12/2026), deciso con Claudio: un giro a mano invece di aspettare gennaio.
+# prova   = ricarica in SOLA LETTURA e conta cosa collegherebbe (circa 5-6 milioni di letture, 0 scritture)
+# collega = ricarica, collega con la regola di scripts/bindex-identity.mjs, pubblica su Turso solo
+#           le differenze (al massimo 200.000 scritture stimate) e rifà i file di ricerca.
+# Parte solo se, sommando il massimo che può spendere, Turso resta sotto il 90% del mese.
+on:
+  workflow_dispatch:
+    inputs:
+      modo:
+        type: choice
+        options: ['prova','collega']
+        default: 'prova'
+permissions:
+  contents: write
+concurrency:
+  # stesso gruppo del worker: mai insieme a un suo turno
+  group: turso-catalog-worker
+  cancel-in-progress: false
+jobs:
+  collega:
+    runs-on: ubuntu-latest
+    timeout-minutes: 180
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_PASSWORD: postgres
+        ports: ['5432:5432']
+        options: >-
+          --health-cmd pg_isready --health-interval 5s --health-timeout 5s --health-retries 30
+    env:
+      TURSO_API_TOKEN: ${{ secrets.TURSO_API_TOKEN }}
+      TURSO_ORGANIZATION: ${{ secrets.TURSO_ORGANIZATION }}
+      TURSO_DATABASE_NAME: pokemon-catalog-2
+      WORKER_PG_URL: postgres://postgres:postgres@127.0.0.1:5432/postgres
+      MASSIMO_SCRITTURE: '200000'
+      MASSIMO_LETTURE: '8000000'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24'
+          cache: npm
+      - run: npm ci --ignore-scripts --no-audit --no-fund
+      - name: Quota Turso
+        id: quota
+        run: node ricerca/strumenti/controlla-quota.mjs
+        env:
+          SCRITTURE: ${{ inputs.modo == 'collega' && env.MASSIMO_SCRITTURE || '0' }}
+          LETTURE: ${{ env.MASSIMO_LETTURE }}
+      - name: Segreti locali
+        if: steps.quota.outputs.ok == 'true'
+        run: |
+          JWT_SECRET=$(openssl rand -hex 32); PASSWORD=$(openssl rand -hex 16)
+          echo "::add-mask::$JWT_SECRET"; echo "::add-mask::$PASSWORD"
+          echo "WORKER_JWT_SECRET=$JWT_SECRET" >> "$GITHUB_ENV"
+          echo "WORKER_AUTHENTICATOR_PASSWORD=$PASSWORD" >> "$GITHUB_ENV"
+      - name: Protezioni di Turso aggiornate
+        if: steps.quota.outputs.ok == 'true' && inputs.modo == 'collega'
+        run: node --experimental-strip-types scripts/turso-upgrade-guards.mjs
+      - name: Ripristina il catalogo
+        if: steps.quota.outputs.ok == 'true'
+        run: node ricerca/strumenti/ripristino-collega.mjs
+        env:
+          ACCESSO: ${{ inputs.modo == 'collega' && 'scrittura' || 'lettura' }}
+      - name: Avvia PostgREST locale
+        if: steps.quota.outputs.ok == 'true'
+        run: |
+          for i in 1 2 3 4 5 6; do docker pull -q postgrest/postgrest:v12.2.8 && break; sleep $((i*15)); done
+          docker run -d --name postgrest --network host \
+            -e PGRST_DB_URI="postgres://authenticator:${WORKER_AUTHENTICATOR_PASSWORD}@127.0.0.1:5432/postgres" \
+            -e PGRST_DB_SCHEMAS=public -e PGRST_DB_ANON_ROLE=anon -e PGRST_DB_MAX_ROWS=1000 \
+            -e PGRST_JWT_SECRET="$WORKER_JWT_SECRET" -e PGRST_SERVER_PORT=3000 postgrest/postgrest:v12.2.8
+          nohup node scripts/rest-prefix-proxy.mjs > /tmp/rest-proxy.log 2>&1 &
+          KEY=$(node -e "import('./scripts/turso-worker-runtime.mjs').then(m=>process.stdout.write(m.signServiceRoleToken(process.env.WORKER_JWT_SECRET)))")
+          echo "::add-mask::$KEY"
+          echo "SUPABASE_SERVICE_ROLE_KEY=$KEY" >> "$GITHUB_ENV"
+          echo "NEXT_PUBLIC_SUPABASE_URL=http://127.0.0.1:54321" >> "$GITHUB_ENV"
+          for i in $(seq 1 30); do
+            CODE=$(curl -s -o /dev/null -w '%{http_code}' -H "apikey: $KEY" -H "Authorization: Bearer $KEY" "http://127.0.0.1:54321/rest/v1/catalog_releases?select=code&limit=1" || true)
+            if [ "$CODE" = "200" ]; then echo "PostgREST pronto"; exit 0; fi
+            sleep 2
+          done
+          docker logs postgrest | tail -40; exit 1
+      - name: Collega le asiatiche
+        if: steps.quota.outputs.ok == 'true'
+        run: node --experimental-strip-types ricerca/strumenti/collega-asiatiche.mjs
+        env:
+          MODO: ${{ inputs.modo }}
+      - name: Pubblica le differenze su Turso
+        if: steps.quota.outputs.ok == 'true' && inputs.modo == 'collega'
+        run: node scripts/turso-worker-finish.mjs
+        env:
+          WORKER_MODE: work
+          WORKER_PUBLISH: 'true'
+          WRITE_BUDGET: ${{ env.MASSIMO_SCRITTURE }}
+          READ_BUDGET: '2000000'
+          MAX_READS_PER_ROW: '500'
+          PUBLISH_MINUTES: '45'
+      - name: File di ricerca per Bindex
+        if: success() && steps.quota.outputs.ok == 'true' && inputs.modo == 'collega'
+        continue-on-error: true
+        timeout-minutes: 30
+        run: bash ricerca/strumenti/pubblica-file-ricerca.sh
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}

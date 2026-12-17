@@ -1,5 +1,6 @@
 import {TAXONOMY} from '../src/lib/catalog-taxonomy.ts'
 import {expandTags,normalizeSearch} from '../src/lib/catalog-identification.ts'
+import {readFileSync} from 'node:fs'
 export const stableKey=r=>JSON.stringify([r.sigla,r.numero,r.variante])
 export const number=value=>String(value??'').replace(/^0+(?=\d)/,'').toLowerCase()
 export function referenceTags(row){
@@ -40,7 +41,7 @@ export function resolvePublication(entry,card,sets,reference){
  const sourceSet=(payload.set?.id||card?.sigla?.split('@')[0]||entry.set_code.split('@')[0]).toLowerCase()
  const canonical=mfb?sets.find(s=>s.sigla==='MFB'):sets.find(s=>s.lingua==='INT'&&s.tcgdex_id?.toLowerCase()===sourceSet)
  if(entry.language==='ES-LA')return {reason:'regional_identity_requires_verified_mapping'}
- if(!['INT','EN','IT','FR','DE','ES','PT','NL','PL','RU'].includes(entry.language))return {reason:'asian_ordinal_requires_verified_page'}
+ if(!['INT','EN','IT','FR','DE','ES','PT','NL','PL','RU'].includes(entry.language))return resolveAsian(entry,sets,reference)
  if(!variant)return resolveCurated(entry,card,sets,reference)
  if(!canonical)return {reason:'set_alias_unconfirmed'}
  if(cm&&reference.some(r=>r.cardmarket_id===cm&&r.sigla!==canonical.sigla))return {reason:'product_namespace_requires_review'}
@@ -88,4 +89,54 @@ function resolveCurated(entry,card,sets,reference){
  }
  if(candidates.length!==1)return {reason:'curated_page_ambiguous_or_missing'}
  return {row:candidates[0],method:'release+documented_origin_or_deck_position'}
+}
+
+// Fase 5 (17/12/2026): stampe asiatiche. Nei set asiatici Bindex numera con la posizione della pagina
+// Cardmarket e scrive il numero stampato nel codice ("S8B 280"), sempre con variante 'normale'.
+// Stessa espansione (o un suo alias di ricercaDB) + stessa lingua + stesso numero stampato, una sola
+// riga in Bindex = stessa carta. Prova senza scritture del 17/12: circa 4.751 collegabili.
+// Mai per una stampa con motivo, timbro o reverse (Bindex potrebbe non avere la sua pagina) e mai
+// se il numero di prodotto Cardmarket contraddice quello di Bindex o appartiene a un'altra riga.
+const ASIAN_LANGUAGE={JP:'JP',JA:'JP',KOR:'KOR',KO:'KOR',CHN:'CHN',ZH:'CHN','ZH-CN':'CHN','CHN-T':'CHN-T','ZH-T':'CHN-T','ZH-TW':'CHN-T'}
+let asianAliases=null
+function aliasesOf(code){
+ if(!asianAliases){
+  asianAliases=new Map()
+  let list=[];try{list=JSON.parse(readFileSync(new URL('../ricerca/espansioni.json',import.meta.url),'utf8'))}catch{}
+  for(const e of list){const codes=[e.code,e.abbr,...(e.codes||[])].filter(Boolean).map(c=>String(c).toUpperCase());for(const c of codes){if(!asianAliases.has(c))asianAliases.set(c,new Set());codes.forEach(x=>asianAliases.get(c).add(x))}}
+ }
+ return [...new Set([code,...(asianAliases.get(code)||[])])]
+}
+const printedDigits=value=>String(value??'').replace(/\D/g,'').replace(/^0+(?=\d)/,'')
+const asianIndexes=new WeakMap()
+function asianIndex(reference){
+ let index=asianIndexes.get(reference)
+ if(!index){
+  index=new Map()
+  for(const r of reference){
+   if(!String(r.sigla).includes('@')||r.eliminata)continue
+   const n=printedDigits(String(r.codice||'').split(' ').pop());if(!n)continue
+   const k=String(r.sigla).toUpperCase()+'|'+n
+   if(!index.has(k))index.set(k,[]);index.get(k).push(r)
+  }
+  asianIndexes.set(reference,index)
+ }
+ return index
+}
+export function resolveAsian(entry,sets,reference){
+ const language=ASIAN_LANGUAGE[String(entry.language||'').toUpperCase()]
+ if(!language)return {reason:'asian_ordinal_requires_verified_page'}
+ if((entry.tags||[]).some(t=>/^(pattern|stamp):/.test(t)||t==='finish:reverse'||t==='finish:metal'))return {reason:'asian_variant_requires_verified_page'}
+ const n=printedDigits(entry.collector_number)
+ if(!n)return {reason:'asian_ordinal_requires_verified_page'}
+ const base=String(entry.set_code||'').toUpperCase().split('@')[0]
+ const known=new Set(sets.map(s=>String(s.sigla).toUpperCase()))
+ const siglas=aliasesOf(base).map(c=>c+'@'+language).filter(s=>known.has(s))
+ if(!siglas.length)return {reason:'asian_set_not_in_bindex'}
+ const found=[...new Set(siglas.flatMap(s=>asianIndex(reference).get(s+'|'+n)||[]))]
+ if(found.length!==1)return {reason:found.length?'asian_printed_number_ambiguous':'asian_printed_number_not_in_bindex'}
+ const row=found[0],cm=entry.source_payload?.variant?.thirdParty?.cardmarket||null
+ if(cm&&row.cardmarket_id&&Number(cm)!==Number(row.cardmarket_id))return {reason:'product_identity_conflict'}
+ if(cm&&reference.some(r=>r!==row&&Number(r.cardmarket_id)===Number(cm)))return {reason:'product_namespace_requires_review'}
+ return {row,method:'asian_set+language+printed_number',cm}
 }
